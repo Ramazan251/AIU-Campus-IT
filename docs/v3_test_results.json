@@ -1,0 +1,93 @@
+{
+  "checked_at": "2026-11-11T21:47:37+0000",
+  "python": "3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]",
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "tests_run": 129,
+  "failures": 0,
+  "errors": 0,
+  "skipped": [
+    {
+      "test": "test_all_13_pages_open (test_ui_v3.RealQtTests.test_all_13_pages_open)",
+      "reason": "PySide6/python-barcode unavailable: real Qt GUI checks were not executed"
+    },
+    {
+      "test": "test_barcode_opens_passport (test_ui_v3.RealQtTests.test_barcode_opens_passport)",
+      "reason": "PySide6/python-barcode unavailable: real Qt GUI checks were not executed"
+    },
+    {
+      "test": "test_forms_build (test_ui_v3.RealQtTests.test_forms_build)",
+      "reason": "PySide6/python-barcode unavailable: real Qt GUI checks were not executed"
+    },
+    {
+      "test": "test_health_has_real_snapshot (test_ui_v3.RealQtTests.test_health_has_real_snapshot)",
+      "reason": "PySide6/python-barcode unavailable: real Qt GUI checks were not executed"
+    },
+    {
+      "test": "test_passport_opens_from_selected_asset (test_ui_v3.RealQtTests.test_passport_opens_from_selected_asset)",
+      "reason": "PySide6/python-barcode unavailable: real Qt GUI checks were not executed"
+    },
+    {
+      "test": "test_passport_pdf_export (test_ui_v3.RealQtTests.test_passport_pdf_export)",
+      "reason": "PySide6/python-barcode unavailable: real Qt GUI checks were not executed"
+    },
+    {
+      "test": "test_room_map_and_readiness_open (test_ui_v3.RealQtTests.test_room_map_and_readiness_open)",
+      "reason": "PySide6/python-barcode unavailable: real Qt GUI checks were not executed"
+    },
+    {
+      "test": "test_screenshots_are_real_widgets (test_ui_v3.RealQtTests.test_screenshots_are_real_widgets)",
+      "reason": "PySide6/python-barcode unavailable: real Qt GUI checks were not executed"
+    },
+    {
+      "test": "test_theme_and_motion_roundtrip (test_ui_v3.RealQtTests.test_theme_and_motion_roundtrip)",
+      "reason": "PySide6/python-barcode unavailable: real Qt GUI checks were not executed"
+    },
+    {
+      "test": "test_ticket_board_refresh (test_ui_v3.RealQtTests.test_ticket_board_refresh)",
+      "reason": "PySide6/python-barcode unavailable: real Qt GUI checks were not executed"
+    },
+    {
+      "test": "test_accepted_choice_updates_preview_and_recent_only (test_color_picker.EditorIntegrationTests.test_accepted_choice_updates_preview_and_recent_only)",
+      "reason": "PySide6/python-barcode unavailable; editor GUI not executed"
+    },
+    {
+      "test": "test_advanced_codes_hidden_and_save_restore (test_color_picker.EditorIntegrationTests.test_advanced_codes_hidden_and_save_restore)",
+      "reason": "PySide6/python-barcode unavailable; editor GUI not executed"
+    },
+    {
+      "test": "test_cancel_leaves_editor_and_theme_unchanged (test_color_picker.EditorIntegrationTests.test_cancel_leaves_editor_and_theme_unchanged)",
+      "reason": "PySide6/python-barcode unavailable; editor GUI not executed"
+    },
+    {
+      "test": "test_cancel_and_original_button (test_color_picker.PaletteTests.test_cancel_and_original_button)",
+      "reason": "PySide6 unavailable; palette GUI not executed"
+    },
+    {
+      "test": "test_color_tile_updates_without_input_field (test_color_picker.PaletteTests.test_color_tile_updates_without_input_field)",
+      "reason": "PySide6 unavailable; palette GUI not executed"
+    },
+    {
+      "test": "test_dialog_has_no_mandatory_code_field (test_color_picker.PaletteTests.test_dialog_has_no_mandatory_code_field)",
+      "reason": "PySide6 unavailable; palette GUI not executed"
+    },
+    {
+      "test": "test_keyboard_changes_palette (test_color_picker.PaletteTests.test_keyboard_changes_palette)",
+      "reason": "PySide6 unavailable; palette GUI not executed"
+    },
+    {
+      "test": "test_preview_renders (test_color_picker.PaletteTests.test_preview_renders)",
+      "reason": "PySide6 unavailable; palette GUI not executed"
+    },
+    {
+      "test": "test_recent_colors_are_valid_unique_and_limited (test_color_picker.PaletteTests.test_recent_colors_are_valid_unique_and_limited)",
+      "reason": "PySide6 unavailable; palette GUI not executed"
+    },
+    {
+      "test": "test_swatch_click_selects_color (test_color_picker.PaletteTests.test_swatch_click_selects_color)",
+      "reason": "PySide6 unavailable; palette GUI not executed"
+    }
+  ],
+  "passed": 109,
+  "qt_available": false,
+  "notes": "Only executed checks count as passed. Skipped GUI tests are NOT GUI validation."
+}

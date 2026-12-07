@@ -1,0 +1,15 @@
+test_all_new_python_compiles (__main__.UpdaterTests.test_all_new_python_compiles) ... ok
+test_backup_exact_old_code (__main__.UpdaterTests.test_backup_exact_old_code) ... ok
+test_dry_run_no_changes (__main__.UpdaterTests.test_dry_run_no_changes) ... ok
+test_external_symlink_refused (__main__.UpdaterTests.test_external_symlink_refused) ... ok
+test_partial_write_rolls_back (__main__.UpdaterTests.test_partial_write_rolls_back) ... ok
+test_repeat_update_safe (__main__.UpdaterTests.test_repeat_update_safe) ... ok
+test_running_app_lock_refused (__main__.UpdaterTests.test_running_app_lock_refused) ... ok
+test_unknown_project_rejected (__main__.UpdaterTests.test_unknown_project_rejected) ... ok
+test_unsafe_payload_refused (__main__.UpdaterTests.test_unsafe_payload_refused) ... ok
+test_update_preserves_database_photos_config_and_color_picker (__main__.UpdaterTests.test_update_preserves_database_photos_config_and_color_picker) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.627s
+
+OK

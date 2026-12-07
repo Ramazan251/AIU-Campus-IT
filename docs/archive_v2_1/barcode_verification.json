@@ -1,0 +1,167 @@
+{
+  "checked_at_utc": "2026-11-11T20:36:38.167583+00:00",
+  "checks": [
+    {
+      "name": "same_model_new_unit_from_ui_template",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "template_clears_identity_and_usage",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "leading_zero_barcode_preserved",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "same_names_remain_two_separate_rows",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "keyboard_scanner_enter_selects_exact_unit",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "unknown_lookup_does_not_leave_wrong_unit_selected",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "transfer_form_commits_new_custodian_and_location",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "transfer_history_keeps_before_after_and_reason",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "scope_filters_missing_to_selected_room",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "duplicate_scan_counts_physical_unit_once",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "unknown_barcode_is_reviewable",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "other_room_asset_reported_changed",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "preview_does_not_change_database",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "scanner_csv_roundtrip_preserves_leading_zeros",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "explicit_save_stamps_seen_units_once",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "scan_does_not_silently_move_asset",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "undo_removes_only_last_scan",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "changed_registry_blocks_stale_save",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "label_dialog_exports_png",
+      "passed": true,
+      "detail": "Сақталды: /tmp/aiu-barcode-gui-ccdgo5ui/labels.png"
+    },
+    {
+      "name": "label_dialog_exports_svg",
+      "passed": true,
+      "detail": "Сақталды: /tmp/aiu-barcode-gui-ccdgo5ui/labels.svg"
+    },
+    {
+      "name": "label_dialog_exports_pdf",
+      "passed": true,
+      "detail": "2 жапсырма, 1 бет сақталды: /tmp/aiu-barcode-gui-ccdgo5ui/labels.pdf. Басып шығару масштабы — 100%."
+    },
+    {
+      "name": "empty_session_can_cancel_and_change_scope",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "overlong_lookup_rejected_without_prefix_match",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "overlong_asset_form_rejected_without_truncation",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "overlong_scan_does_not_stamp_prefix_asset",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "cancel_no_preserves_pending_scans",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "cancel_yes_unlocks_scope_without_database_write",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "history_includes_changed_decision_fields",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "no_gui_errors",
+      "passed": true,
+      "detail": "[]"
+    }
+  ],
+  "limitations": [
+    "Real Qt widgets with keyboard events, Linux offscreen.",
+    "No physical USB scanner or printer was available. Camera recognition is not implemented."
+  ],
+  "scenario": {
+    "same_model": "Lenovo ThinkPad T14",
+    "unit_codes": [
+      "AIU-000001",
+      "000123456789"
+    ],
+    "observed": 4,
+    "distinct_known": 2,
+    "unknown": 1,
+    "repeated_reads": 1,
+    "scope_expected": 1
+  },
+  "passed": true
+}

@@ -1,0 +1,1009 @@
+{
+  "schema_version": 1,
+  "model_version": "maintenance-tree-synthetic-v1",
+  "algorithm": "sklearn.tree.DecisionTreeClassifier",
+  "serialization": "safe JSON of learned tree; stdlib float32-compatible inference",
+  "feature_names": [
+    "age_years",
+    "condition_score",
+    "repairs_12m",
+    "downtime_hours",
+    "criticality"
+  ],
+  "classes": [
+    {
+      "id": 0,
+      "code": "healthy",
+      "label": "Қалыпты",
+      "priority": 15
+    },
+    {
+      "id": 1,
+      "code": "inspect",
+      "label": "Тексеру қажет",
+      "priority": 55
+    },
+    {
+      "id": 2,
+      "code": "replace",
+      "label": "Ауыстыру ұсынылады",
+      "priority": 90
+    }
+  ],
+  "feature_defaults": {
+    "age_years": 6.04385,
+    "condition_score": 65.0,
+    "repairs_12m": 2.0,
+    "downtime_hours": 15.8,
+    "criticality": 3.0
+  },
+  "training_ranges": {
+    "age_years": [
+      0.0849,
+      11.9918
+    ],
+    "condition_score": [
+      7.0,
+      100.0
+    ],
+    "repairs_12m": [
+      0.0,
+      8.0
+    ],
+    "downtime_hours": [
+      0.0,
+      117.0
+    ],
+    "criticality": [
+      1.0,
+      5.0
+    ]
+  },
+  "provenance": {
+    "dataset": "data/training_assets.csv",
+    "dataset_sha256": "b2652dff6d3f73dc0d4ef09f06d5997dd8f5d23a93f7dfa7a1ac31ee8ec7fe03",
+    "synthetic": true,
+    "reference_date": "2026-11-11",
+    "source": "Reproducible generated teaching data; no real enterprise observations.",
+    "label_rule": "latent = 0.48*(100-condition) + 3*age + 3.5*repairs + 0.16*downtime + 1.5*max(criticality-3,0) + N(0,4); healthy if latent<38, inspect if latent<72, otherwise replace",
+    "limitations": "Measurements and labels are synthetic and correlated. The holdout measures recovery of a fictional labeling rule, not real-world predictive reliability. Leaf class shares are not calibrated failure probabilities. Real deployment requires representative historical observations and independent validation."
+  },
+  "training": {
+    "random_seed": 42,
+    "total_rows": 3000,
+    "train_rows": 2250,
+    "holdout_rows": 750,
+    "holdout_fraction": 0.25,
+    "split_method": "stratified train_test_split before fit",
+    "holdout_used_in_fit": false,
+    "hyperparameters": {
+      "max_depth": 6,
+      "min_samples_leaf": 18,
+      "random_state": 42,
+      "criterion": "gini"
+    },
+    "sklearn_version": "1.8.0",
+    "numpy_version": "2.3.5",
+    "tree_depth": 6,
+    "leaf_count": 36,
+    "train_accuracy": 0.8982222222222223
+  },
+  "holdout_metrics": {
+    "accuracy": 0.8813333333333333,
+    "balanced_accuracy": 0.868999983384272,
+    "macro_f1": 0.8766738724713568,
+    "confusion_matrix": [
+      [
+        273,
+        23,
+        0
+      ],
+      [
+        22,
+        262,
+        13
+      ],
+      [
+        0,
+        31,
+        126
+      ]
+    ],
+    "confusion_matrix_class_order": [
+      "Қалыпты",
+      "Тексеру қажет",
+      "Ауыстыру ұсынылады"
+    ],
+    "classification_report": {
+      "Қалыпты": {
+        "precision": 0.9254237288135593,
+        "recall": 0.9222972972972973,
+        "f1-score": 0.9238578680203046,
+        "support": 296.0
+      },
+      "Тексеру қажет": {
+        "precision": 0.8291139240506329,
+        "recall": 0.8821548821548821,
+        "f1-score": 0.8548123980424144,
+        "support": 297.0
+      },
+      "Ауыстыру ұсынылады": {
+        "precision": 0.9064748201438849,
+        "recall": 0.802547770700637,
+        "f1-score": 0.8513513513513513,
+        "support": 157.0
+      },
+      "accuracy": 0.8813333333333333,
+      "macro avg": {
+        "precision": 0.887004157669359,
+        "recall": 0.868999983384272,
+        "f1-score": 0.8766738724713568,
+        "support": 750.0
+      },
+      "weighted avg": {
+        "precision": 0.8833184079125885,
+        "recall": 0.8813333333333333,
+        "f1-score": 0.8813378310863592,
+        "support": 750.0
+      }
+    },
+    "majority_baseline_accuracy": 0.396,
+    "evaluated_rows": 750,
+    "synthetic_only": true,
+    "note": "25% synthetic holdout; labels are generated teaching assumptions, not observed failures."
+  },
+  "nodes": [
+    {
+      "feature": "age_years",
+      "threshold": 5.013050079345703,
+      "left": 1,
+      "right": 24,
+      "samples": 2250,
+      "class_counts": [
+        889,
+        889,
+        472
+      ]
+    },
+    {
+      "feature": "repairs_12m",
+      "threshold": 2.5,
+      "left": 2,
+      "right": 13,
+      "samples": 930,
+      "class_counts": [
+        794,
+        136,
+        0
+      ]
+    },
+    {
+      "feature": "condition_score",
+      "threshold": 58.5,
+      "left": 3,
+      "right": 4,
+      "samples": 784,
+      "class_counts": [
+        734,
+        50,
+        0
+      ]
+    },
+    {
+      "feature": null,
+      "threshold": null,
+      "left": null,
+      "right": null,
+      "samples": 29,
+      "class_counts": [
+        8,
+        21,
+        0
+      ]
+    },
+    {
+      "feature": "condition_score",
+      "threshold": 65.5,
+      "left": 5,
+      "right": 8,
+      "samples": 755,
+      "class_counts": [
+        726,
+        29,
+        0
+      ]
+    },
+    {
+      "feature": "downtime_hours",
+      "threshold": 6.549999952316284,
+      "left": 6,
+      "right": 7,
+      "samples": 50,
+      "class_counts": [
+        36,
+        14,
+        0
+      ]
+    },
+    {
+      "feature": null,
+      "threshold": null,
+      "left": null,
+      "right": null,
+      "samples": 27,
+      "class_counts": [
+        24,
+        3,
+        0
+      ]
+    },
+    {
+      "feature": null,
+      "threshold": null,
+      "left": null,
+      "right": null,
+      "samples": 23,
+      "class_counts": [
+        12,
+        11,
+        0
+      ]
+    },
+    {
+      "feature": "downtime_hours",
+      "threshold": 29.100000381469727,
+      "left": 9,
+      "right": 12,
+      "samples": 705,
+      "class_counts": [
+        690,
+        15,
+        0
+      ]
+    },
+    {
+      "feature": "condition_score",
+      "threshold": 72.5,
+      "left": 10,
+      "right": 11,
+      "samples": 683,
+      "class_counts": [
+        673,
+        10,
+        0
+      ]
+    },
+    {
+      "feature": null,
+      "threshold": null,
+      "left": null,
+      "right": null,
+      "samples": 64,
+      "class_counts": [
+        58,
+        6,
+        0
+      ]
+    },
+    {
+      "feature": null,
+      "threshold": null,
+      "left": null,
+      "right": null,
+      "samples": 619,
+      "class_counts": [
+        615,
+        4,
+        0
+      ]
+    },
+    {
+      "feature": null,
+      "threshold": null,
+      "left": null,
+      "right": null,
+      "samples": 22,
+      "class_counts": [
+        17,
+        5,
+        0
+      ]
+    },
+    {
+      "feature": "condition_score",
+      "threshold": 78.5,
+      "left": 14,
+      "right": 19,
+      "samples": 146,
+      "class_counts": [
+        60,
+        86,
+        0
+      ]
+    },
+    {
+      "feature": "age_years",
+      "threshold": 2.9117000102996826,
+      "left": 15,
+      "right": 16,
+      "samples": 82,
+      "class_counts": [
+        9,
+        73,
+        0
+      ]
+    },
+    {
+      "feature": null,
+      "threshold": null,
+      "left": null,
+      "right": null,
+      "samples": 18,
+      "class_counts": [
+        6,
+        12,
+        0
+      ]
+    },
+    {
+      "feature": "downtime_hours",
+      "threshold": 21.199999809265137,
+      "left": 17,
+      "right": 18,
+      "samples": 64,
+      "class_counts": [
+        3,
+        61,
+        0
+      ]
+    },
+    {
+      "feature": null,
+      "threshold": null,
+      "left": null,
+      "right": null,
+      "samples": 21,
+      "class_counts": [
+        3,
+        18,
+        0
+      ]
+    },
+    {
+      "feature": null,
+      "threshold": null,
+      "left": null,
+      "right": null,
+      "samples": 43,
+      "class_counts": [
+        0,
+        43,
+        0
+      ]
+    },
+    {
+      "feature": "condition_score",
+      "threshold": 83.5,
+      "left": 20,
+      "right": 21,
+      "samples": 64,
+      "class_counts": [
+        51,
+        13,
+        0
+      ]
+    },
+    {
+      "feature": null,
+      "threshold": null,
+      "left": null,
+      "right": null,
+      "samples": 23,
+      "class_counts": [
+        12,
+        11,
+        0
+      ]
+    },
+    {
+      "feature": "age_years",
+      "threshold": 2.7515499591827393,
+      "left": 22,
+      "right": 23,
+      "samples": 41,
+      "class_counts": [
+        39,
+        2,
+        0
+      ]
+    },
+    {
+      "feature": null,
+      "threshold": null,
+      "left": null,
+      "right": null,
+      "samples": 23,
+      "class_counts": [
+        23,
+        0,
+        0
+      ]
+    },
+    {
+      "feature": null,
+      "threshold": null,
+      "left": null,
+      "right": null,
+      "samples": 18,
+      "class_counts": [
+        16,
+        2,
+        0
+      ]
+    },
+    {
+      "feature": "condition_score",
+      "threshold": 44.5,
+      "left": 25,
+      "right": 44,
+      "samples": 1320,
+      "class_counts": [
+        95,
+        753,
+        472
+      ]
+    },
+    {
+      "feature": "repairs_12m",
+      "threshold": 3.5,
+      "left": 26,
+      "right": 37,
+      "samples": 446,
+      "class_counts": [
+        0,
+        103,
+        343
+      ]
+    },
+    {
+      "feature": "age_years",
+      "threshold": 9.507199764251709,
+      "left": 27,
+      "right": 32,
+      "samples": 167,
+      "class_counts": [
+        0,
+        92,
+        75
+      ]
+    },
+    {
+      "feature": "condition_score",
+      "threshold": 36.5,
+      "left": 28,
+      "right": 29,
+      "samples": 77,
+      "class_counts": [
+        0,
+        67,
+        10
+      ]
+    },
+    {
+      "feature": null,
+      "threshold": null,
+      "left": null,
+      "right": null,
+      "samples": 20,
+      "class_counts": [
+        0,
+        14,
+        6
+      ]
+    },
+    {
+      "feature": "age_years",
+      "threshold": 8.628299713134766,
+      "left": 30,
+      "right": 31,
+      "samples": 57,
+      "class_counts": [
+        0,
+        53,
+        4
+      ]
+    },
+    {
+      "feature": null,
+      "threshold": null,
+      "left": null,
+      "right": null,
+      "samples": 39,
+      "class_counts": [
+        0,
+        38,
+        1
+      ]
+    },
+    {
+      "feature": null,
+      "threshold": null,
+      "left": null,
+      "right": null,
+      "samples": 18,
+      "class_counts": [
+        0,
+        15,
+        3
+      ]
+    },
+    {
+      "feature": "downtime_hours",
+      "threshold": 15.649999618530273,
+      "left": 33,
+      "right": 34,
+      "samples": 90,
+      "class_counts": [
+        0,
+        25,
+        65
+      ]
+    },
+    {
+      "feature": null,
+      "threshold": null,
+      "left": null,
+      "right": null,
+      "samples": 35,
+      "class_counts": [
+        0,
+        18,
+        17
+      ]
+    },
+    {
+      "feature": "condition_score",
+      "threshold": 35.5,
+      "left": 35,
+      "right": 36,
+      "samples": 55,
+      "class_counts": [
+        0,
+        7,
+        48
+      ]
+    },
+    {
+      "feature": null,
+      "threshold": null,
+      "left": null,
+      "right": null,
+      "samples": 23,
+      "class_counts": [
+        0,
+        0,
+        23
+      ]
+    },
+    {
+      "feature": null,
+      "threshold": null,
+      "left": null,
+      "right": null,
+      "samples": 32,
+      "class_counts": [
+        0,
+        7,
+        25
+      ]
+    },
+    {
+      "feature": "age_years",
+      "threshold": 8.681699752807617,
+      "left": 38,
+      "right": 41,
+      "samples": 279,
+      "class_counts": [
+        0,
+        11,
+        268
+      ]
+    },
+    {
+      "feature": "condition_score",
+      "threshold": 41.5,
+      "left": 39,
+      "right": 40,
+      "samples": 47,
+      "class_counts": [
+        0,
+        10,
+        37
+      ]
+    },
+    {
+      "feature": null,
+      "threshold": null,
+      "left": null,
+      "right": null,
+      "samples": 29,
+      "class_counts": [
+        0,
+        2,
+        27
+      ]
+    },
+    {
+      "feature": null,
+      "threshold": null,
+      "left": null,
+      "right": null,
+      "samples": 18,
+      "class_counts": [
+        0,
+        8,
+        10
+      ]
+    },
+    {
+      "feature": "downtime_hours",
+      "threshold": 12.949999809265137,
+      "left": 42,
+      "right": 43,
+      "samples": 232,
+      "class_counts": [
+        0,
+        1,
+        231
+      ]
+    },
+    {
+      "feature": null,
+      "threshold": null,
+      "left": null,
+      "right": null,
+      "samples": 18,
+      "class_counts": [
+        0,
+        1,
+        17
+      ]
+    },
+    {
+      "feature": null,
+      "threshold": null,
+      "left": null,
+      "right": null,
+      "samples": 214,
+      "class_counts": [
+        0,
+        0,
+        214
+      ]
+    },
+    {
+      "feature": "age_years",
+      "threshold": 9.192299842834473,
+      "left": 45,
+      "right": 58,
+      "samples": 874,
+      "class_counts": [
+        95,
+        650,
+        129
+      ]
+    },
+    {
+      "feature": "condition_score",
+      "threshold": 75.5,
+      "left": 46,
+      "right": 51,
+      "samples": 657,
+      "class_counts": [
+        95,
+        535,
+        27
+      ]
+    },
+    {
+      "feature": "repairs_12m",
+      "threshold": 0.5,
+      "left": 47,
+      "right": 48,
+      "samples": 542,
+      "class_counts": [
+        39,
+        476,
+        27
+      ]
+    },
+    {
+      "feature": null,
+      "threshold": null,
+      "left": null,
+      "right": null,
+      "samples": 35,
+      "class_counts": [
+        18,
+        17,
+        0
+      ]
+    },
+    {
+      "feature": "repairs_12m",
+      "threshold": 4.5,
+      "left": 49,
+      "right": 50,
+      "samples": 507,
+      "class_counts": [
+        21,
+        459,
+        27
+      ]
+    },
+    {
+      "feature": null,
+      "threshold": null,
+      "left": null,
+      "right": null,
+      "samples": 454,
+      "class_counts": [
+        21,
+        426,
+        7
+      ]
+    },
+    {
+      "feature": null,
+      "threshold": null,
+      "left": null,
+      "right": null,
+      "samples": 53,
+      "class_counts": [
+        0,
+        33,
+        20
+      ]
+    },
+    {
+      "feature": "repairs_12m",
+      "threshold": 2.5,
+      "left": 52,
+      "right": 55,
+      "samples": 115,
+      "class_counts": [
+        56,
+        59,
+        0
+      ]
+    },
+    {
+      "feature": "age_years",
+      "threshold": 6.704999923706055,
+      "left": 53,
+      "right": 54,
+      "samples": 79,
+      "class_counts": [
+        52,
+        27,
+        0
+      ]
+    },
+    {
+      "feature": null,
+      "threshold": null,
+      "left": null,
+      "right": null,
+      "samples": 56,
+      "class_counts": [
+        45,
+        11,
+        0
+      ]
+    },
+    {
+      "feature": null,
+      "threshold": null,
+      "left": null,
+      "right": null,
+      "samples": 23,
+      "class_counts": [
+        7,
+        16,
+        0
+      ]
+    },
+    {
+      "feature": "age_years",
+      "threshold": 6.70770001411438,
+      "left": 56,
+      "right": 57,
+      "samples": 36,
+      "class_counts": [
+        4,
+        32,
+        0
+      ]
+    },
+    {
+      "feature": null,
+      "threshold": null,
+      "left": null,
+      "right": null,
+      "samples": 18,
+      "class_counts": [
+        3,
+        15,
+        0
+      ]
+    },
+    {
+      "feature": null,
+      "threshold": null,
+      "left": null,
+      "right": null,
+      "samples": 18,
+      "class_counts": [
+        1,
+        17,
+        0
+      ]
+    },
+    {
+      "feature": "repairs_12m",
+      "threshold": 3.5,
+      "left": 59,
+      "right": 66,
+      "samples": 217,
+      "class_counts": [
+        0,
+        115,
+        102
+      ]
+    },
+    {
+      "feature": "condition_score",
+      "threshold": 50.5,
+      "left": 60,
+      "right": 63,
+      "samples": 104,
+      "class_counts": [
+        0,
+        83,
+        21
+      ]
+    },
+    {
+      "feature": "age_years",
+      "threshold": 10.79259967803955,
+      "left": 61,
+      "right": 62,
+      "samples": 36,
+      "class_counts": [
+        0,
+        19,
+        17
+      ]
+    },
+    {
+      "feature": null,
+      "threshold": null,
+      "left": null,
+      "right": null,
+      "samples": 18,
+      "class_counts": [
+        0,
+        13,
+        5
+      ]
+    },
+    {
+      "feature": null,
+      "threshold": null,
+      "left": null,
+      "right": null,
+      "samples": 18,
+      "class_counts": [
+        0,
+        6,
+        12
+      ]
+    },
+    {
+      "feature": "condition_score",
+      "threshold": 56.5,
+      "left": 64,
+      "right": 65,
+      "samples": 68,
+      "class_counts": [
+        0,
+        64,
+        4
+      ]
+    },
+    {
+      "feature": null,
+      "threshold": null,
+      "left": null,
+      "right": null,
+      "samples": 36,
+      "class_counts": [
+        0,
+        32,
+        4
+      ]
+    },
+    {
+      "feature": null,
+      "threshold": null,
+      "left": null,
+      "right": null,
+      "samples": 32,
+      "class_counts": [
+        0,
+        32,
+        0
+      ]
+    },
+    {
+      "feature": "condition_score",
+      "threshold": 60.5,
+      "left": 67,
+      "right": 70,
+      "samples": 113,
+      "class_counts": [
+        0,
+        32,
+        81
+      ]
+    },
+    {
+      "feature": "downtime_hours",
+      "threshold": 39.75,
+      "left": 68,
+      "right": 69,
+      "samples": 88,
+      "class_counts": [
+        0,
+        15,
+        73
+      ]
+    },
+    {
+      "feature": null,
+      "threshold": null,
+      "left": null,
+      "right": null,
+      "samples": 52,
+      "class_counts": [
+        0,
+        15,
+        37
+      ]
+    },
+    {
+      "feature": null,
+      "threshold": null,
+      "left": null,
+      "right": null,
+      "samples": 36,
+      "class_counts": [
+        0,
+        0,
+        36
+      ]
+    },
+    {
+      "feature": null,
+      "threshold": null,
+      "left": null,
+      "right": null,
+      "samples": 25,
+      "class_counts": [
+        0,
+        17,
+        8
+      ]
+    }
+  ]
+}

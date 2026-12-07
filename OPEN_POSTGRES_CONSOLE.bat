@@ -1,0 +1,9 @@
+@echo off
+chcp 65001 >nul
+setlocal
+set PYTHONUTF8=1
+cd /d "%~dp0"
+set "AIU_PYTHON=python"
+if exist "%~dp0.venv\Scripts\python.exe" set "AIU_PYTHON=%~dp0.venv\Scripts\python.exe"
+"%AIU_PYTHON%" "%~dp0tools\postgres_console.py"
+if errorlevel 1 pause

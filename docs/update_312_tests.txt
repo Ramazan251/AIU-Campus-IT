@@ -1,0 +1,15 @@
+test_active_lock_rejected (__main__.UpdateTests.test_active_lock_rejected) ... ok
+test_backups_contain_exact_old_bytes (__main__.UpdateTests.test_backups_contain_exact_old_bytes) ... ok
+test_config_media_untouched (__main__.UpdateTests.test_config_media_untouched) ... ok
+test_corrupt_payload_rejected_before_writes (__main__.UpdateTests.test_corrupt_payload_rejected_before_writes) ... ok
+test_database_untouched (__main__.UpdateTests.test_database_untouched) ... ok
+test_install_succeeds (__main__.UpdateTests.test_install_succeeds) ... ok
+test_manifest_cannot_write_data (__main__.UpdateTests.test_manifest_cannot_write_data) ... ok
+test_repeat_install_no_new_backup (__main__.UpdateTests.test_repeat_install_no_new_backup) ... ok
+test_write_error_restores_already_written_code (__main__.UpdateTests.test_write_error_restores_already_written_code) ... ok
+test_wrong_folder_rejected (__main__.UpdateTests.test_wrong_folder_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.538s
+
+OK

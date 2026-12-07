@@ -1,0 +1,28 @@
+{
+  "version": "3.1.2",
+  "checked_at": "2026-11-19T09:24:04+0500",
+  "python": "3.14.7 (tags/v3.14.7:823f032, Aug  5 2026, 10:51:32) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "tests_run": 349,
+  "passed": 347,
+  "failures": 0,
+  "errors": 0,
+  "skipped": [
+    {
+      "test": "test_independent_decoder_recovers_every_pdf_label_at_200_and_300_dpi (test_barcode_render.BarcodeRenderTests.test_independent_decoder_recovers_every_pdf_label_at_200_and_300_dpi)",
+      "reason": "Optional verifiers: pip install zxing-cpp PyMuPDF"
+    },
+    {
+      "test": "test_independent_decoder_recovers_full_codes_from_saved_png_and_svg (test_barcode_render.BarcodeRenderTests.test_independent_decoder_recovers_full_codes_from_saved_png_and_svg)",
+      "reason": "Optional independent verifier: pip install zxing-cpp"
+    }
+  ],
+  "qt_available": true,
+  "postgres_integration_enabled": true,
+  "local_postgres_checks_enabled": true,
+  "notes": [
+    "No production/user database is used by these tests.",
+    "SMTP uses test doubles; no real provider or mailbox delivery was verified.",
+    "Skipped cases are NOT passes. Actual Windows UI/DPAPI require Windows."
+  ]
+}

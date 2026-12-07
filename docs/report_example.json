@@ -1,0 +1,872 @@
+{
+  "assessment_date": "2026-11-11",
+  "source": "In-memory demonstration data from Database.initialize(seed=True); no user database changed",
+  "asset_count": 18,
+  "ai_count": 17,
+  "budget": 1000000,
+  "decision": {
+    "method": "TOPSIS",
+    "ranking": [
+      {
+        "id": 14,
+        "name": "Canon i-SENSYS MF3010",
+        "inventory_no": "INV-014",
+        "ai_priority": 87.59,
+        "ai_label": "Ауыстыру ұсынылады",
+        "cost": 180000.0,
+        "raw": {
+          "ai_priority": 87.59,
+          "downtime_hours": 112.0,
+          "repairs_12m": 6.0,
+          "criticality": 3.0,
+          "replacement_cost": 180000.0
+        },
+        "normalized": {
+          "ai_priority": 0.4698198610160402,
+          "downtime_hours": 0.6655710175939913,
+          "repairs_12m": 0.618852747755276,
+          "criticality": 0.20225995873897262,
+          "replacement_cost": 0.10673740561520458
+        },
+        "weighted": {
+          "ai_priority": 0.16443695135561406,
+          "downtime_hours": 0.13311420351879827,
+          "repairs_12m": 0.09282791216329139,
+          "criticality": 0.04045199174779453,
+          "replacement_cost": 0.010673740561520458
+        },
+        "distance_best": 0.027677430244147594,
+        "distance_worst": 0.21689076484058248,
+        "score": 0.8868314408806967,
+        "score_percent": 88.68314408806967,
+        "rank": 1,
+        "selected": true
+      },
+      {
+        "id": 11,
+        "name": "Acer Veriton X",
+        "inventory_no": "INV-011",
+        "ai_priority": 87.59,
+        "ai_label": "Ауыстыру ұсынылады",
+        "cost": 390000.0,
+        "raw": {
+          "ai_priority": 87.59,
+          "downtime_hours": 96.0,
+          "repairs_12m": 5.0,
+          "criticality": 4.0,
+          "replacement_cost": 390000.0
+        },
+        "normalized": {
+          "ai_priority": 0.4698198610160402,
+          "downtime_hours": 0.5704894436519925,
+          "repairs_12m": 0.5157106231293966,
+          "criticality": 0.26967994498529685,
+          "replacement_cost": 0.23126437883294323
+        },
+        "weighted": {
+          "ai_priority": 0.16443695135561406,
+          "downtime_hours": 0.1140978887303985,
+          "repairs_12m": 0.0773565934694095,
+          "criticality": 0.05393598899705937,
+          "replacement_cost": 0.023126437883294326
+        },
+        "distance_best": 0.03364085122139019,
+        "distance_worst": 0.19816888962637727,
+        "score": 0.8548773183630684,
+        "score_percent": 85.48773183630684,
+        "rank": 2,
+        "selected": true
+      },
+      {
+        "id": 3,
+        "name": "HP LaserJet M404",
+        "inventory_no": "INV-003",
+        "ai_priority": 87.59,
+        "ai_label": "Ауыстыру ұсынылады",
+        "cost": 245000.0,
+        "raw": {
+          "ai_priority": 87.59,
+          "downtime_hours": 72.0,
+          "repairs_12m": 4.0,
+          "criticality": 4.0,
+          "replacement_cost": 245000.0
+        },
+        "normalized": {
+          "ai_priority": 0.4698198610160402,
+          "downtime_hours": 0.42786708273899443,
+          "repairs_12m": 0.41256849850351734,
+          "criticality": 0.26967994498529685,
+          "replacement_cost": 0.14528146875402845
+        },
+        "weighted": {
+          "ai_priority": 0.16443695135561406,
+          "downtime_hours": 0.08557341654779889,
+          "repairs_12m": 0.0618852747755276,
+          "criticality": 0.05393598899705937,
+          "replacement_cost": 0.014528146875402846
+        },
+        "distance_best": 0.05916935893697092,
+        "distance_worst": 0.17907014192010087,
+        "score": 0.7516391751825039,
+        "score_percent": 75.16391751825039,
+        "rank": 3,
+        "selected": true
+      },
+      {
+        "id": 10,
+        "name": "HP ProBook 450 G5",
+        "inventory_no": "INV-010",
+        "ai_priority": 55.9,
+        "ai_label": "Тексеру қажет",
+        "cost": 470000.0,
+        "raw": {
+          "ai_priority": 55.9,
+          "downtime_hours": 28.0,
+          "repairs_12m": 3.0,
+          "criticality": 3.0,
+          "replacement_cost": 470000.0
+        },
+        "normalized": {
+          "ai_priority": 0.29983936785930637,
+          "downtime_hours": 0.16639275439849782,
+          "repairs_12m": 0.309426373877638,
+          "criticality": 0.20225995873897262,
+          "replacement_cost": 0.27870322577303414
+        },
+        "weighted": {
+          "ai_priority": 0.10494377875075722,
+          "downtime_hours": 0.03327855087969957,
+          "repairs_12m": 0.046413956081645696,
+          "criticality": 0.04045199174779453,
+          "replacement_cost": 0.027870322577303416
+        },
+        "distance_best": 0.13014129572265604,
+        "distance_worst": 0.10037275389153438,
+        "score": 0.43543009226347584,
+        "score_percent": 43.543009226347586,
+        "rank": 4,
+        "selected": false
+      },
+      {
+        "id": 16,
+        "name": "APC Back-UPS 1200",
+        "inventory_no": "INV-016",
+        "ai_priority": 53.69,
+        "ai_label": "Тексеру қажет",
+        "cost": 215000.0,
+        "raw": {
+          "ai_priority": 53.69,
+          "downtime_hours": 18.0,
+          "repairs_12m": 2.0,
+          "criticality": 5.0,
+          "replacement_cost": 215000.0
+        },
+        "normalized": {
+          "ai_priority": 0.2879852533160314,
+          "downtime_hours": 0.10696677068474861,
+          "repairs_12m": 0.20628424925175867,
+          "criticality": 0.337099931231621,
+          "replacement_cost": 0.12749190115149434
+        },
+        "weighted": {
+          "ai_priority": 0.100794838660611,
+          "downtime_hours": 0.021393354136949722,
+          "repairs_12m": 0.0309426373877638,
+          "criticality": 0.06741998624632421,
+          "replacement_cost": 0.012749190115149434
+        },
+        "distance_best": 0.14293555814604794,
+        "distance_worst": 0.1007780092431312,
+        "score": 0.4135100492054335,
+        "score_percent": 41.351004920543346,
+        "rank": 5,
+        "selected": false
+      },
+      {
+        "id": 15,
+        "name": "LG 24MP400",
+        "inventory_no": "INV-015",
+        "ai_priority": 53.69,
+        "ai_label": "Тексеру қажет",
+        "cost": 92000.0,
+        "raw": {
+          "ai_priority": 53.69,
+          "downtime_hours": 6.0,
+          "repairs_12m": 1.0,
+          "criticality": 2.0,
+          "replacement_cost": 92000.0
+        },
+        "normalized": {
+          "ai_priority": 0.2879852533160314,
+          "downtime_hours": 0.03565559022824953,
+          "repairs_12m": 0.10314212462587934,
+          "criticality": 0.13483997249264842,
+          "replacement_cost": 0.05455467398110456
+        },
+        "weighted": {
+          "ai_priority": 0.100794838660611,
+          "downtime_hours": 0.007131118045649906,
+          "repairs_12m": 0.0154713186938819,
+          "criticality": 0.026967994498529685,
+          "replacement_cost": 0.005455467398110456
+        },
+        "distance_best": 0.16596228107429054,
+        "distance_worst": 0.08991062055228377,
+        "score": 0.3513878178608418,
+        "score_percent": 35.13878178608418,
+        "rank": 6,
+        "selected": true
+      },
+      {
+        "id": 13,
+        "name": "TP-Link Archer AX55",
+        "inventory_no": "INV-013",
+        "ai_priority": 15.26,
+        "ai_label": "Қалыпты",
+        "cost": 85000.0,
+        "raw": {
+          "ai_priority": 15.26,
+          "downtime_hours": 12.0,
+          "repairs_12m": 1.0,
+          "criticality": 3.0,
+          "replacement_cost": 85000.0
+        },
+        "normalized": {
+          "ai_priority": 0.08185239272867648,
+          "downtime_hours": 0.07131118045649906,
+          "repairs_12m": 0.10314212462587934,
+          "criticality": 0.20225995873897262,
+          "replacement_cost": 0.050403774873846605
+        },
+        "weighted": {
+          "ai_priority": 0.028648337455036765,
+          "downtime_hours": 0.014262236091299813,
+          "repairs_12m": 0.0154713186938819,
+          "criticality": 0.04045199174779453,
+          "replacement_cost": 0.005040377487384661
+        },
+        "distance_best": 0.19818174673465141,
+        "distance_worst": 0.05705776977455446,
+        "score": 0.22354598752931162,
+        "score_percent": 22.354598752931164,
+        "rank": 7,
+        "selected": true
+      },
+      {
+        "id": 2,
+        "name": "Dell OptiPlex 7010",
+        "inventory_no": "INV-002",
+        "ai_priority": 15.26,
+        "ai_label": "Қалыпты",
+        "cost": 420000.0,
+        "raw": {
+          "ai_priority": 15.26,
+          "downtime_hours": 8.0,
+          "repairs_12m": 1.0,
+          "criticality": 5.0,
+          "replacement_cost": 420000.0
+        },
+        "normalized": {
+          "ai_priority": 0.08185239272867648,
+          "downtime_hours": 0.04754078697099938,
+          "repairs_12m": 0.10314212462587934,
+          "criticality": 0.337099931231621,
+          "replacement_cost": 0.24905394643547732
+        },
+        "weighted": {
+          "ai_priority": 0.028648337455036765,
+          "downtime_hours": 0.009508157394199877,
+          "repairs_12m": 0.0154713186938819,
+          "criticality": 0.06741998624632421,
+          "replacement_cost": 0.024905394643547733
+        },
+        "distance_best": 0.20029871375776973,
+        "distance_worst": 0.05434946568038987,
+        "score": 0.21342962592665402,
+        "score_percent": 21.3429625926654,
+        "rank": 8,
+        "selected": false
+      },
+      {
+        "id": 8,
+        "name": "Logitech MX Keys",
+        "inventory_no": "INV-008",
+        "ai_priority": 15.26,
+        "ai_label": "Қалыпты",
+        "cost": 75000.0,
+        "raw": {
+          "ai_priority": 15.26,
+          "downtime_hours": 0.0,
+          "repairs_12m": 0.0,
+          "criticality": 2.0,
+          "replacement_cost": 75000.0
+        },
+        "normalized": {
+          "ai_priority": 0.08185239272867648,
+          "downtime_hours": 0.0,
+          "repairs_12m": 0.0,
+          "criticality": 0.13483997249264842,
+          "replacement_cost": 0.04447391900633524
+        },
+        "weighted": {
+          "ai_priority": 0.028648337455036765,
+          "downtime_hours": 0.0,
+          "repairs_12m": 0.0,
+          "criticality": 0.026967994498529685,
+          "replacement_cost": 0.004447391900633524
+        },
+        "distance_best": 0.2154328752916868,
+        "distance_worst": 0.05188623884072445,
+        "score": 0.19409849912574384,
+        "score_percent": 19.409849912574384,
+        "rank": 9,
+        "selected": false
+      },
+      {
+        "id": 9,
+        "name": "Dell P2422H",
+        "inventory_no": "INV-009",
+        "ai_priority": 15.26,
+        "ai_label": "Қалыпты",
+        "cost": 138000.0,
+        "raw": {
+          "ai_priority": 15.26,
+          "downtime_hours": 0.0,
+          "repairs_12m": 0.0,
+          "criticality": 3.0,
+          "replacement_cost": 138000.0
+        },
+        "normalized": {
+          "ai_priority": 0.08185239272867648,
+          "downtime_hours": 0.0,
+          "repairs_12m": 0.0,
+          "criticality": 0.20225995873897262,
+          "replacement_cost": 0.08183201097165684
+        },
+        "weighted": {
+          "ai_priority": 0.028648337455036765,
+          "downtime_hours": 0.0,
+          "repairs_12m": 0.0,
+          "criticality": 0.04045199174779453,
+          "replacement_cost": 0.008183201097165685
+        },
+        "distance_best": 0.21334523457932092,
+        "distance_worst": 0.050002820487833416,
+        "score": 0.1898735134956003,
+        "score_percent": 18.98735134956003,
+        "rank": 10,
+        "selected": false
+      },
+      {
+        "id": 4,
+        "name": "Samsung S24R350",
+        "inventory_no": "INV-004",
+        "ai_priority": 15.26,
+        "ai_label": "Қалыпты",
+        "cost": 105000.0,
+        "raw": {
+          "ai_priority": 15.26,
+          "downtime_hours": 0.0,
+          "repairs_12m": 0.0,
+          "criticality": 2.0,
+          "replacement_cost": 105000.0
+        },
+        "normalized": {
+          "ai_priority": 0.08185239272867648,
+          "downtime_hours": 0.0,
+          "repairs_12m": 0.0,
+          "criticality": 0.13483997249264842,
+          "replacement_cost": 0.06226348660886933
+        },
+        "weighted": {
+          "ai_priority": 0.028648337455036765,
+          "downtime_hours": 0.0,
+          "repairs_12m": 0.0,
+          "criticality": 0.026967994498529685,
+          "replacement_cost": 0.006226348660886933
+        },
+        "distance_best": 0.21544022011592528,
+        "distance_worst": 0.050107282080471036,
+        "score": 0.18869423235399962,
+        "score_percent": 18.869423235399964,
+        "rank": 11,
+        "selected": false
+      },
+      {
+        "id": 5,
+        "name": "Cisco Catalyst 9200",
+        "inventory_no": "INV-005",
+        "ai_priority": 22.86,
+        "ai_label": "Қалыпты",
+        "cost": 950000.0,
+        "raw": {
+          "ai_priority": 22.86,
+          "downtime_hours": 4.0,
+          "repairs_12m": 1.0,
+          "criticality": 5.0,
+          "replacement_cost": 950000.0
+        },
+        "normalized": {
+          "ai_priority": 0.12261767351097931,
+          "downtime_hours": 0.02377039348549969,
+          "repairs_12m": 0.10314212462587934,
+          "criticality": 0.337099931231621,
+          "replacement_cost": 0.5633363074135797
+        },
+        "weighted": {
+          "ai_priority": 0.04291618572884276,
+          "downtime_hours": 0.004754078697099939,
+          "repairs_12m": 0.0154713186938819,
+          "criticality": 0.06741998624632421,
+          "replacement_cost": 0.05633363074135797
+        },
+        "distance_best": 0.19979950564750365,
+        "distance_worst": 0.045846462209355524,
+        "score": 0.18663633117752132,
+        "score_percent": 18.66363311775213,
+        "rank": 12,
+        "selected": false
+      },
+      {
+        "id": 1,
+        "name": "Lenovo ThinkPad T14",
+        "inventory_no": "INV-001",
+        "ai_priority": 15.26,
+        "ai_label": "Қалыпты",
+        "cost": 580000.0,
+        "raw": {
+          "ai_priority": 15.26,
+          "downtime_hours": 2.0,
+          "repairs_12m": 0.0,
+          "criticality": 5.0,
+          "replacement_cost": 580000.0
+        },
+        "normalized": {
+          "ai_priority": 0.08185239272867648,
+          "downtime_hours": 0.011885196742749845,
+          "repairs_12m": 0.0,
+          "criticality": 0.337099931231621,
+          "replacement_cost": 0.34393164031565915
+        },
+        "weighted": {
+          "ai_priority": 0.028648337455036765,
+          "downtime_hours": 0.0023770393485499693,
+          "repairs_12m": 0.0,
+          "criticality": 0.06741998624632421,
+          "replacement_cost": 0.03439316403156591
+        },
+        "distance_best": 0.21223695320427113,
+        "distance_worst": 0.046080343226496095,
+        "score": 0.17838659610951096,
+        "score_percent": 17.838659610951098,
+        "rank": 13,
+        "selected": false
+      },
+      {
+        "id": 7,
+        "name": "Epson L3250",
+        "inventory_no": "INV-007",
+        "ai_priority": 15.26,
+        "ai_label": "Қалыпты",
+        "cost": 165000.0,
+        "raw": {
+          "ai_priority": 15.26,
+          "downtime_hours": 0.0,
+          "repairs_12m": 0.0,
+          "criticality": 2.0,
+          "replacement_cost": 165000.0
+        },
+        "normalized": {
+          "ai_priority": 0.08185239272867648,
+          "downtime_hours": 0.0,
+          "repairs_12m": 0.0,
+          "criticality": 0.13483997249264842,
+          "replacement_cost": 0.09784262181393752
+        },
+        "weighted": {
+          "ai_priority": 0.028648337455036765,
+          "downtime_hours": 0.0,
+          "repairs_12m": 0.0,
+          "criticality": 0.026967994498529685,
+          "replacement_cost": 0.009784262181393753
+        },
+        "distance_best": 0.21549896969785529,
+        "distance_worst": 0.04654936855996422,
+        "score": 0.17763657220434673,
+        "score_percent": 17.763657220434673,
+        "rank": 14,
+        "selected": false
+      },
+      {
+        "id": 12,
+        "name": "Lenovo ThinkCentre M70",
+        "inventory_no": "INV-012",
+        "ai_priority": 15.26,
+        "ai_label": "Қалыпты",
+        "cost": 440000.0,
+        "raw": {
+          "ai_priority": 15.26,
+          "downtime_hours": 0.0,
+          "repairs_12m": 0.0,
+          "criticality": 4.0,
+          "replacement_cost": 440000.0
+        },
+        "normalized": {
+          "ai_priority": 0.08185239272867648,
+          "downtime_hours": 0.0,
+          "repairs_12m": 0.0,
+          "criticality": 0.26967994498529685,
+          "replacement_cost": 0.26091365817050005
+        },
+        "weighted": {
+          "ai_priority": 0.028648337455036765,
+          "downtime_hours": 0.0,
+          "repairs_12m": 0.0,
+          "criticality": 0.05393598899705937,
+          "replacement_cost": 0.026091365817050006
+        },
+        "distance_best": 0.21313197767766465,
+        "distance_worst": 0.04051996193266666,
+        "score": 0.15974631219029825,
+        "score_percent": 15.974631219029826,
+        "rank": 15,
+        "selected": false
+      },
+      {
+        "id": 17,
+        "name": "ASUS VivoBook 15",
+        "inventory_no": "INV-017",
+        "ai_priority": 15.26,
+        "ai_label": "Қалыпты",
+        "cost": 375000.0,
+        "raw": {
+          "ai_priority": 15.26,
+          "downtime_hours": 0.0,
+          "repairs_12m": 0.0,
+          "criticality": 2.0,
+          "replacement_cost": 375000.0
+        },
+        "normalized": {
+          "ai_priority": 0.08185239272867648,
+          "downtime_hours": 0.0,
+          "repairs_12m": 0.0,
+          "criticality": 0.13483997249264842,
+          "replacement_cost": 0.2223695950316762
+        },
+        "weighted": {
+          "ai_priority": 0.028648337455036765,
+          "downtime_hours": 0.0,
+          "repairs_12m": 0.0,
+          "criticality": 0.026967994498529685,
+          "replacement_cost": 0.02223695950316762
+        },
+        "distance_best": 0.21616612239647684,
+        "distance_worst": 0.03409667123819035,
+        "score": 0.13624346928678724,
+        "score_percent": 13.624346928678724,
+        "rank": 16,
+        "selected": false
+      },
+      {
+        "id": 6,
+        "name": "Apple MacBook Air M2",
+        "inventory_no": "INV-006",
+        "ai_priority": 15.26,
+        "ai_label": "Қалыпты",
+        "cost": 710000.0,
+        "raw": {
+          "ai_priority": 15.26,
+          "downtime_hours": 1.0,
+          "repairs_12m": 0.0,
+          "criticality": 4.0,
+          "replacement_cost": 710000.0
+        },
+        "normalized": {
+          "ai_priority": 0.08185239272867648,
+          "downtime_hours": 0.0059425983713749225,
+          "repairs_12m": 0.0,
+          "criticality": 0.26967994498529685,
+          "replacement_cost": 0.4210197665933069
+        },
+        "weighted": {
+          "ai_priority": 0.028648337455036765,
+          "downtime_hours": 0.0011885196742749847,
+          "repairs_12m": 0.0,
+          "criticality": 0.05393598899705937,
+          "replacement_cost": 0.042101976659330693
+        },
+        "distance_best": 0.21461509950292174,
+        "distance_worst": 0.030515984077190594,
+        "score": 0.12448843137927686,
+        "score_percent": 12.448843137927685,
+        "rank": 17,
+        "selected": false
+      }
+    ],
+    "normalized_weights": {
+      "ai_priority": 0.35,
+      "downtime_hours": 0.2,
+      "repairs_12m": 0.15,
+      "criticality": 0.2,
+      "replacement_cost": 0.1
+    },
+    "criteria": [
+      {
+        "key": "ai_priority",
+        "label": "AI басымдығы",
+        "direction": "benefit"
+      },
+      {
+        "key": "downtime_hours",
+        "label": "Бос тұру, сағат",
+        "direction": "benefit"
+      },
+      {
+        "key": "repairs_12m",
+        "label": "12 айдағы жөндеу",
+        "direction": "benefit"
+      },
+      {
+        "key": "criticality",
+        "label": "Маңыздылық",
+        "direction": "benefit"
+      },
+      {
+        "key": "replacement_cost",
+        "label": "Ауыстыру құны, ₸",
+        "direction": "cost"
+      }
+    ],
+    "formula": "r_ij = x_ij / sqrt(sum_i(x_ij²)); v_ij = w_j × r_ij; A+ = max(v) for benefit / min(v) for cost; A− = min(v) for benefit / max(v) for cost; d_i± = sqrt(sum_j((v_ij − A_j±)²)); C_i = d_i− / (d_i+ + d_i−).",
+    "explanation": "TOPSIS әр жабдықты балама ретінде салыстырады. AI басымдығы, бос тұру, жөндеу және маңыздылық жоғары болған сайын басымдық артады; ауыстыру құны төмен болғаны тиімді. Бағандар векторлық әдіспен нормаланады, салмақтар қосындысы 1-ге келтіріледі. Ұпай осы баламалар жиынына тәуелді; ол ақау ықтималдығы емес. AI моделі жасанды оқу деректерімен үйретілген. AI өзі бос тұру, жөндеу және маңыздылықты пайдаланады: критерийлер өзара байланысты, сондықтан әсері қайталануы мүмкін; салмақтар — өзгертуге болатын оқу жорамалы. Ауыстыру бағасы 0 немесе бос болса, ол белгісіз баға деп есептеліп, жабдық рейтинг пен бюджет таңдауынан шығарылады; тегін ауыстыру деп қабылданбайды. Бюджет жоспары рейтинг ретімен қолжетімді жабдықтарды таңдайды, сыймағанын өткізіп жібереді. Бұл ашкөз әдіс, бюджеттің жаһандық оңтайлы шешімі емес. Бірдей баламаларға 0.5 беріледі; тең ұпайда инвентарлық нөмір таңдау ретін анықтайды.",
+    "normalization_denominators": {
+      "ai_priority": 186.4331571904526,
+      "downtime_hours": 168.2765580822237,
+      "repairs_12m": 9.695359714832659,
+      "criticality": 14.832396974191326,
+      "replacement_cost": 1686381.6294065826
+    },
+    "ideal_best": {
+      "ai_priority": 0.16443695135561406,
+      "downtime_hours": 0.13311420351879827,
+      "repairs_12m": 0.09282791216329139,
+      "criticality": 0.06741998624632421,
+      "replacement_cost": 0.004447391900633524
+    },
+    "ideal_worst": {
+      "ai_priority": 0.028648337455036765,
+      "downtime_hours": 0.0,
+      "repairs_12m": 0.0,
+      "criticality": 0.026967994498529685,
+      "replacement_cost": 0.05633363074135797
+    },
+    "selected": [
+      {
+        "id": 14,
+        "name": "Canon i-SENSYS MF3010",
+        "inventory_no": "INV-014",
+        "ai_priority": 87.59,
+        "ai_label": "Ауыстыру ұсынылады",
+        "cost": 180000.0,
+        "raw": {
+          "ai_priority": 87.59,
+          "downtime_hours": 112.0,
+          "repairs_12m": 6.0,
+          "criticality": 3.0,
+          "replacement_cost": 180000.0
+        },
+        "normalized": {
+          "ai_priority": 0.4698198610160402,
+          "downtime_hours": 0.6655710175939913,
+          "repairs_12m": 0.618852747755276,
+          "criticality": 0.20225995873897262,
+          "replacement_cost": 0.10673740561520458
+        },
+        "weighted": {
+          "ai_priority": 0.16443695135561406,
+          "downtime_hours": 0.13311420351879827,
+          "repairs_12m": 0.09282791216329139,
+          "criticality": 0.04045199174779453,
+          "replacement_cost": 0.010673740561520458
+        },
+        "distance_best": 0.027677430244147594,
+        "distance_worst": 0.21689076484058248,
+        "score": 0.8868314408806967,
+        "score_percent": 88.68314408806967,
+        "rank": 1,
+        "selected": true
+      },
+      {
+        "id": 11,
+        "name": "Acer Veriton X",
+        "inventory_no": "INV-011",
+        "ai_priority": 87.59,
+        "ai_label": "Ауыстыру ұсынылады",
+        "cost": 390000.0,
+        "raw": {
+          "ai_priority": 87.59,
+          "downtime_hours": 96.0,
+          "repairs_12m": 5.0,
+          "criticality": 4.0,
+          "replacement_cost": 390000.0
+        },
+        "normalized": {
+          "ai_priority": 0.4698198610160402,
+          "downtime_hours": 0.5704894436519925,
+          "repairs_12m": 0.5157106231293966,
+          "criticality": 0.26967994498529685,
+          "replacement_cost": 0.23126437883294323
+        },
+        "weighted": {
+          "ai_priority": 0.16443695135561406,
+          "downtime_hours": 0.1140978887303985,
+          "repairs_12m": 0.0773565934694095,
+          "criticality": 0.05393598899705937,
+          "replacement_cost": 0.023126437883294326
+        },
+        "distance_best": 0.03364085122139019,
+        "distance_worst": 0.19816888962637727,
+        "score": 0.8548773183630684,
+        "score_percent": 85.48773183630684,
+        "rank": 2,
+        "selected": true
+      },
+      {
+        "id": 3,
+        "name": "HP LaserJet M404",
+        "inventory_no": "INV-003",
+        "ai_priority": 87.59,
+        "ai_label": "Ауыстыру ұсынылады",
+        "cost": 245000.0,
+        "raw": {
+          "ai_priority": 87.59,
+          "downtime_hours": 72.0,
+          "repairs_12m": 4.0,
+          "criticality": 4.0,
+          "replacement_cost": 245000.0
+        },
+        "normalized": {
+          "ai_priority": 0.4698198610160402,
+          "downtime_hours": 0.42786708273899443,
+          "repairs_12m": 0.41256849850351734,
+          "criticality": 0.26967994498529685,
+          "replacement_cost": 0.14528146875402845
+        },
+        "weighted": {
+          "ai_priority": 0.16443695135561406,
+          "downtime_hours": 0.08557341654779889,
+          "repairs_12m": 0.0618852747755276,
+          "criticality": 0.05393598899705937,
+          "replacement_cost": 0.014528146875402846
+        },
+        "distance_best": 0.05916935893697092,
+        "distance_worst": 0.17907014192010087,
+        "score": 0.7516391751825039,
+        "score_percent": 75.16391751825039,
+        "rank": 3,
+        "selected": true
+      },
+      {
+        "id": 15,
+        "name": "LG 24MP400",
+        "inventory_no": "INV-015",
+        "ai_priority": 53.69,
+        "ai_label": "Тексеру қажет",
+        "cost": 92000.0,
+        "raw": {
+          "ai_priority": 53.69,
+          "downtime_hours": 6.0,
+          "repairs_12m": 1.0,
+          "criticality": 2.0,
+          "replacement_cost": 92000.0
+        },
+        "normalized": {
+          "ai_priority": 0.2879852533160314,
+          "downtime_hours": 0.03565559022824953,
+          "repairs_12m": 0.10314212462587934,
+          "criticality": 0.13483997249264842,
+          "replacement_cost": 0.05455467398110456
+        },
+        "weighted": {
+          "ai_priority": 0.100794838660611,
+          "downtime_hours": 0.007131118045649906,
+          "repairs_12m": 0.0154713186938819,
+          "criticality": 0.026967994498529685,
+          "replacement_cost": 0.005455467398110456
+        },
+        "distance_best": 0.16596228107429054,
+        "distance_worst": 0.08991062055228377,
+        "score": 0.3513878178608418,
+        "score_percent": 35.13878178608418,
+        "rank": 6,
+        "selected": true
+      },
+      {
+        "id": 13,
+        "name": "TP-Link Archer AX55",
+        "inventory_no": "INV-013",
+        "ai_priority": 15.26,
+        "ai_label": "Қалыпты",
+        "cost": 85000.0,
+        "raw": {
+          "ai_priority": 15.26,
+          "downtime_hours": 12.0,
+          "repairs_12m": 1.0,
+          "criticality": 3.0,
+          "replacement_cost": 85000.0
+        },
+        "normalized": {
+          "ai_priority": 0.08185239272867648,
+          "downtime_hours": 0.07131118045649906,
+          "repairs_12m": 0.10314212462587934,
+          "criticality": 0.20225995873897262,
+          "replacement_cost": 0.050403774873846605
+        },
+        "weighted": {
+          "ai_priority": 0.028648337455036765,
+          "downtime_hours": 0.014262236091299813,
+          "repairs_12m": 0.0154713186938819,
+          "criticality": 0.04045199174779453,
+          "replacement_cost": 0.005040377487384661
+        },
+        "distance_best": 0.19818174673465141,
+        "distance_worst": 0.05705776977455446,
+        "score": 0.22354598752931162,
+        "score_percent": 22.354598752931164,
+        "rank": 7,
+        "selected": true
+      }
+    ],
+    "total_cost": 992000.0,
+    "budget": 1000000.0,
+    "remaining_budget": 8000.0,
+    "alternatives_count": 17,
+    "excluded": [
+      {
+        "id": 18,
+        "inventory_no": "INV-018",
+        "name": "HP Compaq 6200",
+        "reason": "Есептен шығарылған"
+      }
+    ],
+    "excluded_retired": 1,
+    "excluded_unknown_cost": 0
+  },
+  "inventory_summary": {
+    "expected": 17,
+    "observed": 18,
+    "matched": 17,
+    "missing": 0,
+    "unknown": 0,
+    "changed": 1,
+    "duplicate_groups": 0
+  },
+  "inventory_counts": {
+    "matched": 17,
+    "missing": 0,
+    "unknown": 0,
+    "changed": 1,
+    "warnings": 1,
+    "duplicates": 0
+  }
+}

@@ -1,0 +1,2 @@
+AIU Campus IT 3.1.2
+Accounts, session guard, profile, history, reliability fixes

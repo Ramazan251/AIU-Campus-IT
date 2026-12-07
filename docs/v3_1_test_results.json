@@ -1,0 +1,153 @@
+{
+  "checked_at": "2026-11-12T04:08:07+0000",
+  "python": "3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]",
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "tests_run": 214,
+  "failures": 0,
+  "errors": 0,
+  "skipped": [
+    {
+      "test": "test_windows_dpapi_round_trip (test_accounts_mail_history.MailTests.test_windows_dpapi_round_trip)",
+      "reason": "Windows DPAPI cannot run on Linux"
+    },
+    {
+      "test": "test_all_fifteen_pages_open (test_accounts_ui.AccountGUITests.test_all_fifteen_pages_open)",
+      "reason": "PySide6/python-barcode unavailable: new GUI not executed"
+    },
+    {
+      "test": "test_change_password_dialog_constructs (test_accounts_ui.AccountGUITests.test_change_password_dialog_constructs)",
+      "reason": "PySide6/python-barcode unavailable: new GUI not executed"
+    },
+    {
+      "test": "test_export_pdf_still_works (test_accounts_ui.AccountGUITests.test_export_pdf_still_works)",
+      "reason": "PySide6/python-barcode unavailable: new GUI not executed"
+    },
+    {
+      "test": "test_history_filter_shows_saved_analysis (test_accounts_ui.AccountGUITests.test_history_filter_shows_saved_analysis)",
+      "reason": "PySide6/python-barcode unavailable: new GUI not executed"
+    },
+    {
+      "test": "test_invalid_session_constructor_rejected (test_accounts_ui.AccountGUITests.test_invalid_session_constructor_rejected)",
+      "reason": "PySide6/python-barcode unavailable: new GUI not executed"
+    },
+    {
+      "test": "test_login_registration_reset_tabs (test_accounts_ui.AccountGUITests.test_login_registration_reset_tabs)",
+      "reason": "PySide6/python-barcode unavailable: new GUI not executed"
+    },
+    {
+      "test": "test_logout_revokes_token (test_accounts_ui.AccountGUITests.test_logout_revokes_token)",
+      "reason": "PySide6/python-barcode unavailable: new GUI not executed"
+    },
+    {
+      "test": "test_profile_name_matches_session (test_accounts_ui.AccountGUITests.test_profile_name_matches_session)",
+      "reason": "PySide6/python-barcode unavailable: new GUI not executed"
+    },
+    {
+      "test": "test_profile_save_updates_database (test_accounts_ui.AccountGUITests.test_profile_save_updates_database)",
+      "reason": "PySide6/python-barcode unavailable: new GUI not executed"
+    },
+    {
+      "test": "test_report_email_form_does_not_auto_send (test_accounts_ui.AccountGUITests.test_report_email_form_does_not_auto_send)",
+      "reason": "PySide6/python-barcode unavailable: new GUI not executed"
+    },
+    {
+      "test": "test_sidebar_container_has_correct_name (test_accounts_ui.AccountGUITests.test_sidebar_container_has_correct_name)",
+      "reason": "PySide6/python-barcode unavailable: new GUI not executed"
+    },
+    {
+      "test": "test_smtp_dialog_constructs (test_accounts_ui.AccountGUITests.test_smtp_dialog_constructs)",
+      "reason": "PySide6/python-barcode unavailable: new GUI not executed"
+    },
+    {
+      "test": "test_smtp_real_failure_shown_in_dialog (test_accounts_ui.AccountGUITests.test_smtp_real_failure_shown_in_dialog)",
+      "reason": "PySide6/python-barcode unavailable: new GUI not executed"
+    },
+    {
+      "test": "test_barcode_render (unittest.loader.ModuleSkipped.test_barcode_render)",
+      "reason": "Barcode rendering requires PySide6 and python-barcode; not executed"
+    },
+    {
+      "test": "test_accepted_choice_updates_preview_and_recent_only (test_color_picker.EditorIntegrationTests.test_accepted_choice_updates_preview_and_recent_only)",
+      "reason": "PySide6/python-barcode unavailable; editor GUI not executed"
+    },
+    {
+      "test": "test_advanced_codes_hidden_and_save_restore (test_color_picker.EditorIntegrationTests.test_advanced_codes_hidden_and_save_restore)",
+      "reason": "PySide6/python-barcode unavailable; editor GUI not executed"
+    },
+    {
+      "test": "test_cancel_leaves_editor_and_theme_unchanged (test_color_picker.EditorIntegrationTests.test_cancel_leaves_editor_and_theme_unchanged)",
+      "reason": "PySide6/python-barcode unavailable; editor GUI not executed"
+    },
+    {
+      "test": "test_cancel_and_original_button (test_color_picker.PaletteTests.test_cancel_and_original_button)",
+      "reason": "PySide6 unavailable; palette GUI not executed"
+    },
+    {
+      "test": "test_color_tile_updates_without_input_field (test_color_picker.PaletteTests.test_color_tile_updates_without_input_field)",
+      "reason": "PySide6 unavailable; palette GUI not executed"
+    },
+    {
+      "test": "test_dialog_has_no_mandatory_code_field (test_color_picker.PaletteTests.test_dialog_has_no_mandatory_code_field)",
+      "reason": "PySide6 unavailable; palette GUI not executed"
+    },
+    {
+      "test": "test_keyboard_changes_palette (test_color_picker.PaletteTests.test_keyboard_changes_palette)",
+      "reason": "PySide6 unavailable; palette GUI not executed"
+    },
+    {
+      "test": "test_preview_renders (test_color_picker.PaletteTests.test_preview_renders)",
+      "reason": "PySide6 unavailable; palette GUI not executed"
+    },
+    {
+      "test": "test_recent_colors_are_valid_unique_and_limited (test_color_picker.PaletteTests.test_recent_colors_are_valid_unique_and_limited)",
+      "reason": "PySide6 unavailable; palette GUI not executed"
+    },
+    {
+      "test": "test_swatch_click_selects_color (test_color_picker.PaletteTests.test_swatch_click_selects_color)",
+      "reason": "PySide6 unavailable; palette GUI not executed"
+    },
+    {
+      "test": "test_all_13_pages_open (test_ui_v3.RealQtTests.test_all_13_pages_open)",
+      "reason": "PySide6/python-barcode unavailable: real Qt GUI checks were not executed"
+    },
+    {
+      "test": "test_barcode_opens_passport (test_ui_v3.RealQtTests.test_barcode_opens_passport)",
+      "reason": "PySide6/python-barcode unavailable: real Qt GUI checks were not executed"
+    },
+    {
+      "test": "test_forms_build (test_ui_v3.RealQtTests.test_forms_build)",
+      "reason": "PySide6/python-barcode unavailable: real Qt GUI checks were not executed"
+    },
+    {
+      "test": "test_health_has_real_snapshot (test_ui_v3.RealQtTests.test_health_has_real_snapshot)",
+      "reason": "PySide6/python-barcode unavailable: real Qt GUI checks were not executed"
+    },
+    {
+      "test": "test_passport_opens_from_selected_asset (test_ui_v3.RealQtTests.test_passport_opens_from_selected_asset)",
+      "reason": "PySide6/python-barcode unavailable: real Qt GUI checks were not executed"
+    },
+    {
+      "test": "test_passport_pdf_export (test_ui_v3.RealQtTests.test_passport_pdf_export)",
+      "reason": "PySide6/python-barcode unavailable: real Qt GUI checks were not executed"
+    },
+    {
+      "test": "test_room_map_and_readiness_open (test_ui_v3.RealQtTests.test_room_map_and_readiness_open)",
+      "reason": "PySide6/python-barcode unavailable: real Qt GUI checks were not executed"
+    },
+    {
+      "test": "test_screenshots_are_real_widgets (test_ui_v3.RealQtTests.test_screenshots_are_real_widgets)",
+      "reason": "PySide6/python-barcode unavailable: real Qt GUI checks were not executed"
+    },
+    {
+      "test": "test_theme_and_motion_roundtrip (test_ui_v3.RealQtTests.test_theme_and_motion_roundtrip)",
+      "reason": "PySide6/python-barcode unavailable: real Qt GUI checks were not executed"
+    },
+    {
+      "test": "test_ticket_board_refresh (test_ui_v3.RealQtTests.test_ticket_board_refresh)",
+      "reason": "PySide6/python-barcode unavailable: real Qt GUI checks were not executed"
+    }
+  ],
+  "passed": 179,
+  "qt_available": false,
+  "notes": "Only executed tests count as passed. SMTP is tested with mocks, NOT a real provider. Windows DPAPI is only executed on Windows."
+}

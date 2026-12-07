@@ -1,0 +1,179 @@
+{
+  "checked_at_utc": "2026-11-11T20:34:36+00:00",
+  "environment": {
+    "python": "3.12.14",
+    "system": "Linux",
+    "PySide6": "6.12.0",
+    "Qt": "6.12.0",
+    "platform": "offscreen"
+  },
+  "unit_tests": {
+    "run": 63,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": true,
+    "output": "...............................................................\n----------------------------------------------------------------------\nRan 63 tests in 2.150s\n\nOK\n"
+  },
+  "gui_checks": [
+    {
+      "name": "eight_pages_navigation",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "seed_counts",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "initial_asset_sort",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "search_signal",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "category_filter",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "required_fields_rejected",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "add_via_modal_form",
+      "passed": true,
+      "details": "[]"
+    },
+    {
+      "name": "selection_id_after_sort",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "edit_preserves_unknown_date_decimal_notes",
+      "passed": true,
+      "details": "[]"
+    },
+    {
+      "name": "delete_cancel_keeps_record",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "delete_confirm_removes_record",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "scan_button_and_persistence",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "ai_button_worker_results_in_gui",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "ai_priority_descending",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "three_scenarios_button",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "decision_button_and_budget",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "zero_weights_rejected",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "stale_worker_result_discarded",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "theme_controls_persist",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "theme_restored_on_reopen",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "csv_backup_pdf_exports",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "name": "no_unexpected_gui_errors",
+      "passed": true,
+      "details": "[]"
+    }
+  ],
+  "limitations": [
+    "GUI tested with real Qt widgets in offscreen mode on the stated OS.",
+    "Windows interactive execution was not performed in this Linux environment.",
+    "Windows collector commands are covered with mocks; local Linux collection was exercised."
+  ],
+  "scan_summary": {
+    "expected": 17,
+    "observed": 18,
+    "matched": 17,
+    "missing": 0,
+    "unknown": 0,
+    "changed": 1,
+    "duplicate_groups": 0
+  },
+  "ai_seed_labels": {
+    "Ауыстыру ұсынылады": 3,
+    "Тексеру қажет": 3,
+    "Қалыпты": 11
+  },
+  "decision_example": {
+    "budget": 1000000.0,
+    "total_cost": 992000.0,
+    "selected_count": 5,
+    "top3": [
+      {
+        "inventory_no": "INV-014",
+        "score": 0.8868314408806967
+      },
+      {
+        "inventory_no": "INV-011",
+        "score": 0.8548773183630684
+      },
+      {
+        "inventory_no": "INV-003",
+        "score": 0.7516391751825039
+      }
+    ]
+  },
+  "screenshots": [
+    "docs/screenshots/dashboard.png",
+    "docs/screenshots/assets.png",
+    "docs/screenshots/inventory.png",
+    "docs/screenshots/ai.png",
+    "docs/screenshots/decisions.png",
+    "docs/screenshots/reports.png",
+    "docs/screenshots/settings.png",
+    "docs/screenshots/about.png"
+  ],
+  "passed": true
+}

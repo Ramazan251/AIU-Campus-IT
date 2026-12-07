@@ -1,0 +1,134 @@
+test_non_windows_is_explicit_local_hostname_fallback (test_database.CollectorTests.test_non_windows_is_explicit_local_hostname_fallback) ... ok
+test_windows_uses_local_cim_without_admin_or_network_targets (test_database.CollectorTests.test_windows_uses_local_cim_without_admin_or_network_targets) ... ok
+test_crud_normalizes_identifiers_and_keeps_before_after_audit (test_database.DatabaseTests.test_crud_normalizes_identifiers_and_keeps_before_after_audit) ... ok
+test_existing_imported_registry_never_gets_demo_rows_after_deletion (test_database.DatabaseTests.test_existing_imported_registry_never_gets_demo_rows_after_deletion) ... ok
+test_import_rejects_duplicate_rows_atomically (test_database.DatabaseTests.test_import_rejects_duplicate_rows_atomically) ... ok
+test_import_rolls_back_earlier_update_insert_and_audit_on_bad_row (test_database.DatabaseTests.test_import_rolls_back_earlier_update_insert_and_audit_on_bad_row) ... ok
+test_import_upserts_and_export_round_trips_excel_bom (test_database.DatabaseTests.test_import_upserts_and_export_round_trips_excel_bom) ... ok
+test_invalid_scan_rolls_back_record_and_close_is_idempotent (test_database.DatabaseTests.test_invalid_scan_rolls_back_record_and_close_is_idempotent) ... ok
+test_scan_records_counts_and_only_positive_known_assets_last_seen (test_database.DatabaseTests.test_scan_records_counts_and_only_positive_known_assets_last_seen) ... ok
+test_seed_is_persistent_and_does_not_restore_intentionally_empty_registry (test_database.DatabaseTests.test_seed_is_persistent_and_does_not_restore_intentionally_empty_registry) ... ok
+test_settings_roundtrip_types_and_backup_contains_committed_wal_data (test_database.DatabaseTests.test_settings_roundtrip_types_and_backup_contains_committed_wal_data) ... ok
+test_unicode_search_and_sql_metacharacters_are_literal (test_database.DatabaseTests.test_unicode_search_and_sql_metacharacters_are_literal) ... ok
+test_uniqueness_is_normalized_and_failure_rolls_back (test_database.DatabaseTests.test_uniqueness_is_normalized_and_failure_rolls_back) ... ok
+test_validation_rejects_bad_cost_dates_ranges_and_required_fields (test_database.DatabaseTests.test_validation_rejects_bad_cost_dates_ranges_and_required_fields) ... ok
+test_conflicting_identifiers_are_not_silently_matched (test_database.ReconciliationTests.test_conflicting_identifiers_are_not_silently_matched) ... ok
+test_identical_duplicates_coalesce_and_conflicting_duplicates_are_flagged (test_database.ReconciliationTests.test_identical_duplicates_coalesce_and_conflicting_duplicates_are_flagged) ... ok
+test_matching_by_serial_location_change_unknown_and_input_immutability (test_database.ReconciliationTests.test_matching_by_serial_location_change_unknown_and_input_immutability) ... ok
+test_read_scan_accepts_semicolons_aliases_and_header_only (test_database.ReconciliationTests.test_read_scan_accepts_semicolons_aliases_and_header_only) ... ok
+test_unobserved_is_not_physical_loss_and_retired_is_excluded (test_database.ReconciliationTests.test_unobserved_is_not_physical_loss_and_retired_is_excluded) ... ok
+test_bad_barcode_inputs_are_rejected_without_writing (test_barcodes_db.BarcodeDatabaseTests.test_bad_barcode_inputs_are_rejected_without_writing) ... ok
+test_csv_duplicate_and_existing_barcode_conflict_roll_back_all_changes (test_barcodes_db.BarcodeDatabaseTests.test_csv_duplicate_and_existing_barcode_conflict_roll_back_all_changes) ... ok
+test_csv_manual_codes_are_reserved_before_auto_assignments (test_barcodes_db.BarcodeDatabaseTests.test_csv_manual_codes_are_reserved_before_auto_assignments) ... ok
+test_manual_codes_preserve_leading_zeroes_and_same_model_is_allowed (test_barcodes_db.BarcodeDatabaseTests.test_manual_codes_preserve_leading_zeroes_and_same_model_is_allowed) ... ok
+test_move_is_validated_and_history_contains_before_after_and_reason (test_barcodes_db.BarcodeDatabaseTests.test_move_is_validated_and_history_contains_before_after_and_reason) ... ok
+test_old_csv_is_compatible_and_export_retains_zero_prefix (test_barcodes_db.BarcodeDatabaseTests.test_old_csv_is_compatible_and_export_retains_zero_prefix) ... ok
+test_partial_and_blank_updates_keep_code_and_duplicate_edit_rolls_back (test_barcodes_db.BarcodeDatabaseTests.test_partial_and_blank_updates_keep_code_and_duplicate_edit_rolls_back) ... ok
+test_preview_does_not_reserve_and_auto_codes_are_not_reused_after_delete (test_barcodes_db.BarcodeDatabaseTests.test_preview_does_not_reserve_and_auto_codes_are_not_reused_after_delete) ... ok
+test_sqlite_itself_rejects_duplicates_and_invalid_codes (test_barcodes_db.BarcodeDatabaseTests.test_sqlite_itself_rejects_duplicates_and_invalid_codes) ... ok
+test_backup_failure_prevents_schema_mutation (test_barcodes_db.BarcodeMigrationTests.test_backup_failure_prevents_schema_mutation) ... ok
+test_mid_migration_failure_rolls_back_column_codes_version_and_counter (test_barcodes_db.BarcodeMigrationTests.test_mid_migration_failure_rolls_back_column_codes_version_and_counter) ... ok
+test_migration_backs_up_and_preserves_every_old_field_and_history (test_barcodes_db.BarcodeMigrationTests.test_migration_backs_up_and_preserves_every_old_field_and_history) ... ok
+test_all_identifier_contradictions_are_conflicts_including_unknown_extra_code (test_barcodes_db.BarcodeReconciliationTests.test_all_identifier_contradictions_are_conflicts_including_unknown_extra_code) ... ok
+test_barcode_only_csv_aliases_preserve_text_and_validate_lines (test_barcodes_db.BarcodeReconciliationTests.test_barcode_only_csv_aliases_preserve_text_and_validate_lines) ... ok
+test_consistent_partial_duplicates_merge_location_evidence (test_barcodes_db.BarcodeReconciliationTests.test_consistent_partial_duplicates_merge_location_evidence) ... ok
+test_cross_identifier_duplicate_locations_cannot_trust_the_first_scan (test_barcodes_db.BarcodeReconciliationTests.test_cross_identifier_duplicate_locations_cannot_trust_the_first_scan) ... ok
+test_duplicate_scans_coalesce_and_preview_has_no_mutations (test_barcodes_db.BarcodeReconciliationTests.test_duplicate_scans_coalesce_and_preview_has_no_mutations) ... ok
+test_stale_barcode_or_serial_snapshot_cannot_stamp_reassigned_identity (test_barcodes_db.BarcodeReconciliationTests.test_stale_barcode_or_serial_snapshot_cannot_stamp_reassigned_identity) ... ok
+test_future_date_and_invalid_measurement_are_disclosed (test_ai_decision.LearnedInferenceTests.test_future_date_and_invalid_measurement_are_disclosed) ... ok
+test_invalid_json_tree_cycle_is_rejected (test_ai_decision.LearnedInferenceTests.test_invalid_json_tree_cycle_is_rejected) ... ok
+test_json_inference_matches_sklearn_on_all_750_holdout_rows (test_ai_decision.LearnedInferenceTests.test_json_inference_matches_sklearn_on_all_750_holdout_rows) ... ok
+test_prediction_exposes_learned_path_and_actual_leaf_support (test_ai_decision.LearnedInferenceTests.test_prediction_exposes_learned_path_and_actual_leaf_support) ... ok
+test_retired_assets_are_excluded_from_batch_inference (test_ai_decision.LearnedInferenceTests.test_retired_assets_are_excluded_from_batch_inference) ... ok
+test_three_scenario_fleets_are_really_predicted (test_ai_decision.LearnedInferenceTests.test_three_scenario_fleets_are_really_predicted) ... ok
+test_train_holdout_split_and_dataset_fingerprint_are_auditable (test_ai_decision.LearnedInferenceTests.test_train_holdout_split_and_dataset_fingerprint_are_auditable) ... ok
+test_unknown_date_is_explicitly_imputed_not_assumed_new (test_ai_decision.LearnedInferenceTests.test_unknown_date_is_explicitly_imputed_not_assumed_new) ... ok
+test_budget_skips_unaffordable_rows_and_selects_later_affordable_row (test_ai_decision.TopsisTests.test_budget_skips_unaffordable_rows_and_selects_later_affordable_row) ... ok
+test_dominating_alternative_beats_dominated_alternative (test_ai_decision.TopsisTests.test_dominating_alternative_beats_dominated_alternative) ... ok
+test_empty_and_all_unknown_price_return_explainable_empty_result (test_ai_decision.TopsisTests.test_empty_and_all_unknown_price_return_explainable_empty_result) ... ok
+test_invalid_weights_and_budget_raise_useful_errors (test_ai_decision.TopsisTests.test_invalid_weights_and_budget_raise_useful_errors) ... ok
+test_known_two_criterion_case_includes_vector_normalization (test_ai_decision.TopsisTests.test_known_two_criterion_case_includes_vector_normalization) ... ok
+test_missing_ai_result_is_not_silently_zeroed (test_ai_decision.TopsisTests.test_missing_ai_result_is_not_silently_zeroed) ... ok
+test_one_row_and_identical_rows_are_neutral_and_tied (test_ai_decision.TopsisTests.test_one_row_and_identical_rows_are_neutral_and_tied) ... ok
+test_unknown_price_and_retired_are_not_treated_as_free (test_ai_decision.TopsisTests.test_unknown_price_and_retired_are_not_treated_as_free) ... ok
+test_zero_columns_are_safe (test_ai_decision.TopsisTests.test_zero_columns_are_safe) ... ok
+test_automatic_snapshot_follows_inventory_edit (test_campus_service.CampusTests.test_automatic_snapshot_follows_inventory_edit) ... ok
+test_bad_priority (test_campus_service.CampusTests.test_bad_priority) ... ok
+test_bad_warranty_date (test_campus_service.CampusTests.test_bad_warranty_date) ... ok
+test_before_purchase_denied (test_campus_service.CampusTests.test_before_purchase_denied) ... ok
+test_blocking_ticket_changes_readiness (test_campus_service.CampusTests.test_blocking_ticket_changes_readiness) ... ok
+test_boundary_condition_sixty_ready (test_campus_service.CampusTests.test_boundary_condition_sixty_ready) ... ok
+test_current_observation_updates_asset_and_audit (test_campus_service.CampusTests.test_current_observation_updates_asset_and_audit) ... ok
+test_delete_preserves_ticket_snapshot (test_campus_service.CampusTests.test_delete_preserves_ticket_snapshot) ... ok
+test_deleted_asset_cascades_profile (test_campus_service.CampusTests.test_deleted_asset_cascades_profile) ... ok
+test_deleted_unit_ticket_does_not_block_whole_room (test_campus_service.CampusTests.test_deleted_unit_ticket_does_not_block_whole_room) ... ok
+test_duplicate_room_name (test_campus_service.CampusTests.test_duplicate_room_name) ... ok
+test_empty_ticket_title (test_campus_service.CampusTests.test_empty_ticket_title) ... ok
+test_executable_denied (test_campus_service.CampusTests.test_executable_denied) ... ok
+test_file_import_and_document (test_campus_service.CampusTests.test_file_import_and_document) ... ok
+test_full_backup_rejects_current_database (test_campus_service.CampusTests.test_full_backup_rejects_current_database) ... ok
+test_future_observation_denied (test_campus_service.CampusTests.test_future_observation_denied) ... ok
+test_historical_observation_keeps_current_asset (test_campus_service.CampusTests.test_historical_observation_keeps_current_asset) ... ok
+test_in_progress_requires_assignee (test_campus_service.CampusTests.test_in_progress_requires_assignee) ... ok
+test_invalid_observation_atomic (test_campus_service.CampusTests.test_invalid_observation_atomic) ... ok
+test_invalid_ticket_asset (test_campus_service.CampusTests.test_invalid_ticket_asset) ... ok
+test_manual_measurement_not_overwritten_by_snapshot (test_campus_service.CampusTests.test_manual_measurement_not_overwritten_by_snapshot) ... ok
+test_media_backup_contains_db_and_file (test_campus_service.CampusTests.test_media_backup_contains_db_and_file) ... ok
+test_move_asset_readiness_follows_current_room (test_campus_service.CampusTests.test_move_asset_readiness_follows_current_room) ... ok
+test_nan_observation_denied (test_campus_service.CampusTests.test_nan_observation_denied) ... ok
+test_negative_capacity (test_campus_service.CampusTests.test_negative_capacity) ... ok
+test_no_computers_not_hundred_percent (test_campus_service.CampusTests.test_no_computers_not_hundred_percent) ... ok
+test_nonblocking_ticket_preserves_readiness (test_campus_service.CampusTests.test_nonblocking_ticket_preserves_readiness) ... ok
+test_observation_replace_explicit (test_campus_service.CampusTests.test_observation_replace_explicit) ... ok
+test_path_traversal_denied (test_campus_service.CampusTests.test_path_traversal_denied) ... ok
+test_poor_condition_not_ready (test_campus_service.CampusTests.test_poor_condition_not_ready) ... ok
+test_profile_persists (test_campus_service.CampusTests.test_profile_persists) ... ok
+test_readiness_math (test_campus_service.CampusTests.test_readiness_math) ... ok
+test_ready_percent_capped (test_campus_service.CampusTests.test_ready_percent_capped) ... ok
+test_room_floor_inferred (test_campus_service.CampusTests.test_room_floor_inferred) ... ok
+test_room_no_target_is_unknown (test_campus_service.CampusTests.test_room_no_target_is_unknown) ... ok
+test_room_rename_rejected (test_campus_service.CampusTests.test_room_rename_rejected) ... ok
+test_room_sync_preserves_capacity (test_campus_service.CampusTests.test_room_sync_preserves_capacity) ... ok
+test_room_ticket_blocks_computers (test_campus_service.CampusTests.test_room_ticket_blocks_computers) ... ok
+test_stock_not_ready (test_campus_service.CampusTests.test_stock_not_ready) ... ok
+test_ticket_closed_does_not_fix_bad_condition (test_campus_service.CampusTests.test_ticket_closed_does_not_fix_bad_condition) ... ok
+test_ticket_history (test_campus_service.CampusTests.test_ticket_history) ... ok
+test_ticket_requires_resolution (test_campus_service.CampusTests.test_ticket_requires_resolution) ... ok
+test_ticket_resolution_restores_readiness (test_campus_service.CampusTests.test_ticket_resolution_restores_readiness) ... ok
+test_ticket_search_case_insensitive (test_campus_service.CampusTests.test_ticket_search_case_insensitive) ... ok
+test_ticket_unknown_status_no_write (test_campus_service.CampusTests.test_ticket_unknown_status_no_write) ... ok
+test_update_and_reopen_history (test_campus_service.CampusTests.test_update_and_reopen_history) ... ok
+test_upgrade_creates_backup (test_campus_service.CampusTests.test_upgrade_creates_backup) ... ok
+test_upgrade_idempotent (test_campus_service.CampusTests.test_upgrade_idempotent) ... ok
+test_upgrade_preserves_assets (test_campus_service.CampusTests.test_upgrade_preserves_assets) ... ok
+test_old_database_is_copied_not_modified (test_campus_service.ImportTests.test_old_database_is_copied_not_modified) ... ok
+test_duplicate_dates_are_not_three_points (test_campus_service.TrendTests.test_duplicate_dates_are_not_three_points) ... ok
+test_few_points_explicitly_unknown (test_campus_service.TrendTests.test_few_points_explicitly_unknown) ... ok
+test_forecast_clipped_at_zero (test_campus_service.TrendTests.test_forecast_clipped_at_zero) ... ok
+test_known_linear_slope (test_campus_service.TrendTests.test_known_linear_slope) ... ok
+test_less_than_week_unknown (test_campus_service.TrendTests.test_less_than_week_unknown) ... ok
+test_all_13_pages_open (test_ui_v3.RealQtTests.test_all_13_pages_open) ... skipped 'PySide6/python-barcode unavailable: real Qt GUI checks were not executed'
+test_barcode_opens_passport (test_ui_v3.RealQtTests.test_barcode_opens_passport) ... skipped 'PySide6/python-barcode unavailable: real Qt GUI checks were not executed'
+test_forms_build (test_ui_v3.RealQtTests.test_forms_build) ... skipped 'PySide6/python-barcode unavailable: real Qt GUI checks were not executed'
+test_health_has_real_snapshot (test_ui_v3.RealQtTests.test_health_has_real_snapshot) ... skipped 'PySide6/python-barcode unavailable: real Qt GUI checks were not executed'
+test_passport_opens_from_selected_asset (test_ui_v3.RealQtTests.test_passport_opens_from_selected_asset) ... skipped 'PySide6/python-barcode unavailable: real Qt GUI checks were not executed'
+test_passport_pdf_export (test_ui_v3.RealQtTests.test_passport_pdf_export) ... skipped 'PySide6/python-barcode unavailable: real Qt GUI checks were not executed'
+test_room_map_and_readiness_open (test_ui_v3.RealQtTests.test_room_map_and_readiness_open) ... skipped 'PySide6/python-barcode unavailable: real Qt GUI checks were not executed'
+test_screenshots_are_real_widgets (test_ui_v3.RealQtTests.test_screenshots_are_real_widgets) ... skipped 'PySide6/python-barcode unavailable: real Qt GUI checks were not executed'
+test_theme_and_motion_roundtrip (test_ui_v3.RealQtTests.test_theme_and_motion_roundtrip) ... skipped 'PySide6/python-barcode unavailable: real Qt GUI checks were not executed'
+test_ticket_board_refresh (test_ui_v3.RealQtTests.test_ticket_board_refresh) ... skipped 'PySide6/python-barcode unavailable: real Qt GUI checks were not executed'
+test_accepted_choice_updates_preview_and_recent_only (test_color_picker.EditorIntegrationTests.test_accepted_choice_updates_preview_and_recent_only) ... skipped 'PySide6/python-barcode unavailable; editor GUI not executed'
+test_advanced_codes_hidden_and_save_restore (test_color_picker.EditorIntegrationTests.test_advanced_codes_hidden_and_save_restore) ... skipped 'PySide6/python-barcode unavailable; editor GUI not executed'
+test_cancel_leaves_editor_and_theme_unchanged (test_color_picker.EditorIntegrationTests.test_cancel_leaves_editor_and_theme_unchanged) ... skipped 'PySide6/python-barcode unavailable; editor GUI not executed'
+test_cancel_and_original_button (test_color_picker.PaletteTests.test_cancel_and_original_button) ... skipped 'PySide6 unavailable; palette GUI not executed'
+test_color_tile_updates_without_input_field (test_color_picker.PaletteTests.test_color_tile_updates_without_input_field) ... skipped 'PySide6 unavailable; palette GUI not executed'
+test_dialog_has_no_mandatory_code_field (test_color_picker.PaletteTests.test_dialog_has_no_mandatory_code_field) ... skipped 'PySide6 unavailable; palette GUI not executed'
+test_keyboard_changes_palette (test_color_picker.PaletteTests.test_keyboard_changes_palette) ... skipped 'PySide6 unavailable; palette GUI not executed'
+test_preview_renders (test_color_picker.PaletteTests.test_preview_renders) ... skipped 'PySide6 unavailable; palette GUI not executed'
+test_recent_colors_are_valid_unique_and_limited (test_color_picker.PaletteTests.test_recent_colors_are_valid_unique_and_limited) ... skipped 'PySide6 unavailable; palette GUI not executed'
+test_swatch_click_selects_color (test_color_picker.PaletteTests.test_swatch_click_selects_color) ... skipped 'PySide6 unavailable; palette GUI not executed'
+
+----------------------------------------------------------------------
+Ran 129 tests in 2.370s
+
+OK (skipped=20)

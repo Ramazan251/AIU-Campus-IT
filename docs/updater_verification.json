@@ -1,0 +1,7 @@
+{
+  "tests_run": 10,
+  "passed": 10,
+  "errors": 0,
+  "failures": 0,
+  "scope": "Actual update of an extracted v3.0.1 project; no Qt GUI is executed."
+}

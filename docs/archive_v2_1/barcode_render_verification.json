@@ -1,0 +1,167 @@
+{
+  "generated_at_utc": "2026-11-11T20:34:33.151852+00:00",
+  "scope": "Real Code128 generation, independent software decoding, print-sized PDF geometry and Kazakh label UI; no physical printer or scanner hardware tested.",
+  "runtime_dependencies": {
+    "python-barcode": "0.16.1",
+    "PySide6": "6.12.0"
+  },
+  "verification_only_dependencies": {
+    "zxing-cpp": "3.1.1",
+    "PyMuPDF": "1.26.6"
+  },
+  "source_database": {
+    "path": "data/inventory.db",
+    "asset_count": 18,
+    "sha256": "eca5e7467e788752b8c9358e03c91e559495aefd48eeb66e14a50a907d1e57ae",
+    "unchanged_after_export": true,
+    "access": "read-only SQLite backup into an in-memory snapshot"
+  },
+  "sample_pdf": {
+    "path": "docs/Barcode_Labels_Sample.pdf",
+    "count": 18,
+    "pages": 2,
+    "columns": 2,
+    "rows_per_page": 5,
+    "labels_per_page": 10,
+    "page_size_mm": [
+      210.0,
+      297.0
+    ],
+    "label_size_mm": [
+      92.0,
+      50.0
+    ],
+    "module_width_mm": 0.254,
+    "bar_height_mm": 14.0,
+    "quiet_zone_mm": 2.54,
+    "print_scale_percent": 100,
+    "truncated_fields": [],
+    "sha256": "9dd6476afba71da314fdcdd7d847ac19cafec3b4a2fbe1e79f96c0a72b704365",
+    "bytes": 37826
+  },
+  "unit_tests": {
+    "command": "python -m unittest discover -s tests -p test_barcode_render.py -v",
+    "tests_run": 9,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "success": true,
+    "output": "test_ascii_policy_preserves_zeroes_and_rejects_confusables (test_barcode_render.BarcodeRenderTests.test_ascii_policy_preserves_zeroes_and_rejects_confusables) ... ok\ntest_dialog_selection_exports_the_selected_physical_unit (test_barcode_render.BarcodeRenderTests.test_dialog_selection_exports_the_selected_physical_unit) ... ok\ntest_independent_decoder_recovers_every_pdf_label_at_200_and_300_dpi (test_barcode_render.BarcodeRenderTests.test_independent_decoder_recovers_every_pdf_label_at_200_and_300_dpi) ... ok\ntest_independent_decoder_recovers_full_codes_from_saved_png_and_svg (test_barcode_render.BarcodeRenderTests.test_independent_decoder_recovers_full_codes_from_saved_png_and_svg) ... ok\ntest_long_code_uses_wide_labels_and_long_fields_are_explicitly_elided (test_barcode_render.BarcodeRenderTests.test_long_code_uses_wide_labels_and_long_fields_are_explicitly_elided) ... ok\ntest_pdf_is_paginated_and_preserves_original_on_invalid_job (test_barcode_render.BarcodeRenderTests.test_pdf_is_paginated_and_preserves_original_on_invalid_job) ... ok\ntest_pdf_uses_vector_bars_and_a4_with_no_text_outside_the_label (test_barcode_render.BarcodeRenderTests.test_pdf_uses_vector_bars_and_a4_with_no_text_outside_the_label) ... ok\ntest_png_has_300_dpi_and_full_white_quiet_zones (test_barcode_render.BarcodeRenderTests.test_png_has_300_dpi_and_full_white_quiet_zones) ... ok\ntest_svg_is_real_vector_with_full_readable_code (test_barcode_render.BarcodeRenderTests.test_svg_is_real_vector_with_full_readable_code) ... ok\n\n----------------------------------------------------------------------\nRan 9 tests in 0.633s\n\nOK\n"
+  },
+  "png_svg_roundtrip_codes": [
+    "AIU-000001",
+    "AIU-000002",
+    "00000000000000000000000000000001",
+    "LAB_A.01/PC-07",
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEF"
+  ],
+  "sample_pdf_decode_roundtrips": [
+    {
+      "render_dpi": 200,
+      "success": true,
+      "decoded_count": 18,
+      "pages": [
+        {
+          "page": 1,
+          "expected_count": 10,
+          "decoded_count": 10,
+          "codes": [
+            "AIU-000001",
+            "AIU-000002",
+            "AIU-000003",
+            "AIU-000004",
+            "AIU-000005",
+            "AIU-000006",
+            "AIU-000007",
+            "AIU-000008",
+            "AIU-000009",
+            "AIU-000010"
+          ],
+          "embedded_raster_images": 0
+        },
+        {
+          "page": 2,
+          "expected_count": 8,
+          "decoded_count": 8,
+          "codes": [
+            "AIU-000011",
+            "AIU-000012",
+            "AIU-000013",
+            "AIU-000014",
+            "AIU-000015",
+            "AIU-000016",
+            "AIU-000017",
+            "AIU-000018"
+          ],
+          "embedded_raster_images": 0
+        }
+      ]
+    },
+    {
+      "render_dpi": 300,
+      "success": true,
+      "decoded_count": 18,
+      "pages": [
+        {
+          "page": 1,
+          "expected_count": 10,
+          "decoded_count": 10,
+          "codes": [
+            "AIU-000001",
+            "AIU-000002",
+            "AIU-000003",
+            "AIU-000004",
+            "AIU-000005",
+            "AIU-000006",
+            "AIU-000007",
+            "AIU-000008",
+            "AIU-000009",
+            "AIU-000010"
+          ],
+          "embedded_raster_images": 0
+        },
+        {
+          "page": 2,
+          "expected_count": 8,
+          "decoded_count": 8,
+          "codes": [
+            "AIU-000011",
+            "AIU-000012",
+            "AIU-000013",
+            "AIU-000014",
+            "AIU-000015",
+            "AIU-000016",
+            "AIU-000017",
+            "AIU-000018"
+          ],
+          "embedded_raster_images": 0
+        }
+      ]
+    }
+  ],
+  "visual_review": {
+    "renderer": "Poppler pdftoppm",
+    "render_dpi": 110,
+    "pages_reviewed": 2,
+    "status": "passed",
+    "findings": "Both final sample pages visually inspected: readable Kazakh text, consistent alignment, full barcode captions, clear white quiet zones, no clipping or overlap."
+  },
+  "limits": [
+    "Print at actual size / 100%.",
+    "Normal labels are 92 × 50 mm, 10 per A4 page; long codes automatically use 188 × 50 mm, 5 per page without shrinking modules.",
+    "The app exports Code128 for asset barcode values, not product EANs.",
+    "Very long name, inventory number or location text is explicitly ellipsized; full barcode data is never truncated.",
+    "zxing-cpp and PyMuPDF are optional test tools, not runtime dependencies."
+  ],
+  "primary_sources": [
+    "https://python-barcode.readthedocs.io/en/stable/supported-formats.html",
+    "https://python-barcode.readthedocs.io/en/stable/writers.html",
+    "https://pypi.org/project/python-barcode/"
+  ],
+  "final_verification_at_utc": "2026-11-11T20:35:36.693937+00:00",
+  "verified_source_sha256": {
+    "inventory_app/barcodes.py": "0fd807fbabb5aec1f068a8dcfad8588c4ac84ba9ed434d6ee43ef7b1d562f9a2",
+    "inventory_app/barcode_labels.py": "2d630a08cdddf160b95ed752ffb3b2c616267828ba3b648a7bbb01b4c5e663b2",
+    "tests/test_barcode_render.py": "54032335f770c18042aa21080ea8dbe907bbf28b44780d5175549fbcd562fab5"
+  }
+}

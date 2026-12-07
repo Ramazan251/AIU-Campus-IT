@@ -1,0 +1,6 @@
+# Runtime dependencies; the bundled AI JSON model works offline.
+PySide6>=6.10,<7
+python-barcode==0.16.1
+qrcode>=8,<9
+argon2-cffi>=25.1,<26
+psycopg[binary]>=3.3,<4

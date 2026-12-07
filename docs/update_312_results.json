@@ -1,0 +1,7 @@
+{
+  "tests_run": 10,
+  "passed": 10,
+  "failures": 0,
+  "errors": 0,
+  "scope": "Installer only: idempotence, integrity, backup, lock check, rollback, data/config/media retained."
+}

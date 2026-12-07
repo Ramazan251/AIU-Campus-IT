@@ -1,0 +1,42 @@
+{
+  "logo": "aiu_logo.svg",
+  "hero": "aiu_atrium.jpg",
+  "secondary": "aiu_library.webp",
+  "gallery": [
+    {
+      "file": "aiu_atrium.jpg",
+      "title": "Жарық университет интерьері",
+      "caption": "AIU ресми жаңалығындағы интерьер фотосуреті · 02.05.2024",
+      "source_page": "https://www.aiu.kz/news/505?lang=ru",
+      "kind": "photo"
+    },
+    {
+      "file": "aiu_campus_students.jpg",
+      "title": "AIU кампусы",
+      "caption": "Университет ғимараты алдындағы студенттер · AIU ресми фотогалереясы",
+      "source_page": "https://aiu.kz/high-schools/8?lang=en",
+      "kind": "photo"
+    },
+    {
+      "file": "aiu_library.webp",
+      "title": "Білім мен зерттеу кеңістігі",
+      "caption": "AIU · Оқу кеңістігі",
+      "source_page": "https://www.aiu.kz/?lang=kk",
+      "kind": "photo"
+    },
+    {
+      "file": "aiu_coworking.jpg",
+      "title": "Бірлесіп жұмыс істеу кеңістігі",
+      "caption": "AIU-дегі коворкингтің ашылуы · 23.06.2026",
+      "source_page": "https://www.aiu.kz/news/1451?lang=ru",
+      "kind": "photo"
+    },
+    {
+      "file": "aiu_campus_illustration.webp",
+      "title": "Кампус сәулеті",
+      "caption": "AIU ресми сәулеттік иллюстрациясы · фотосурет емес",
+      "source_page": "https://www.aiu.kz/?lang=kk",
+      "kind": "illustration"
+    }
+  ]
+}
