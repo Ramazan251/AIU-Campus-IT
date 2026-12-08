@@ -1,0 +1,2 @@
+# The model records the SHA-256 of the CSV bytes emitted by csv.DictWriter.
+/data/training_assets.csv text eol=crlf
