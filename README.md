@@ -4,9 +4,10 @@ AIU Campus IT — кампустағы компьютерлер мен басқ�
 
 ## Жоба есебі және тексерулер
 
-Муса Рамазан, ИС 24А. Есепте 305-аудиториядағы бір компьютердің клиент өтінімінен жөндеу актісіне дейінгі жолы бағдарламаның өзінен алынған суреттермен көрсетілген. [Есепті PDF түрінде оқу](docs/AIU-Campus-IT-Report-KK.pdf) · [Word нұсқасын жүктеу](https://raw.githubusercontent.com/Ramazan251/AIU-Campus-IT/main/docs/AIU-Campus-IT-Report-KK.docx)
+Орындаған — Муса Рамазан, ИС 24А. Тексерген — Мусаев М. Есепте 305-аудиториядағы компьютерге ашылған IT-0001 өтінімі клиенттің алғашқы хабарламасынан жөндеу актісіне дейін көрсетілген. Сол бөлмедегі мониторға телефон өлшеміндегі браузерден бөлек IT-0002 өтінімі жіберілді. [Есепті PDF түрінде оқу](docs/AIU-Campus-IT-Report-KK.pdf) · [Word нұсқасын жүктеу](https://raw.githubusercontent.com/Ramazan251/AIU-Campus-IT/main/docs/AIU-Campus-IT-Report-KK.docx)
 
-- [Клиент пен әкімші кабинеттерінің толық өлшемдегі скриншоттары](docs/report-screens/) және [IT-0001 орындалған жұмыс актісі](docs/report-screens/repair-act-sample.pdf).
+- [Клиент, әкімші және мобильді QR интерфейсінің скриншоттары](docs/report-screens/) және [бағдарлама шығарған IT-0001 жөндеу актісі](docs/report-screens/repair-act-sample.pdf).
+- [SQLite және PostgreSQL базаларындағы 17 кесте, олардың байланыстары және бағдарлама модульдері](docs/report-data/).
 - [API, деректер қоры, жүктеме және рұқсаттар бойынша өлшенген нәтижелер](lab8/results/).
 - [Есепте талданған Linux және Windows тексерістері](https://github.com/Ramazan251/AIU-Campus-IT/actions/runs/48117573340) және [GitHub Actions іске қосулары](https://github.com/Ramazan251/AIU-Campus-IT/actions/workflows/lab8.yml).
 

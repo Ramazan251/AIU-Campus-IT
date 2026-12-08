@@ -1,0 +1,780 @@
+{
+  "tables": [
+    {
+      "name": "assets",
+      "group": "Жабдық",
+      "purpose": "Жабдықтың атауы, нөмірлері, орны, бағасы және техникалық күйі.",
+      "pk": [
+        "id"
+      ],
+      "columns": [
+        "id",
+        "inventory_no",
+        "barcode",
+        "name",
+        "category",
+        "serial_no",
+        "department",
+        "owner",
+        "location",
+        "status",
+        "purchase_date",
+        "purchase_price",
+        "replacement_cost",
+        "condition_score",
+        "repairs_12m",
+        "downtime_hours",
+        "criticality",
+        "notes",
+        "created_at",
+        "updated_at",
+        "last_seen"
+      ],
+      "key_fields": [
+        "inventory_no",
+        "serial_no",
+        "barcode",
+        "location",
+        "condition_score"
+      ],
+      "unique": [
+        "barcode",
+        "serial_no",
+        "inventory_no"
+      ]
+    },
+    {
+      "name": "audit",
+      "group": "Жабдық",
+      "purpose": "Жабдыққа жасалған өзгерістің уақыты, себебі, бұрынғы және жаңа мәндері.",
+      "pk": [
+        "id"
+      ],
+      "columns": [
+        "id",
+        "created_at",
+        "action",
+        "asset_id",
+        "inventory_no",
+        "asset_name",
+        "before_json",
+        "after_json",
+        "details"
+      ],
+      "key_fields": [
+        "asset_id",
+        "action",
+        "before_json",
+        "after_json"
+      ],
+      "unique": []
+    },
+    {
+      "name": "settings",
+      "group": "Баптау",
+      "purpose": "Бағдарлама параметрлері мен санауыштарды кілт бойынша сақтайды.",
+      "pk": [
+        "key"
+      ],
+      "columns": [
+        "key",
+        "value"
+      ],
+      "key_fields": [
+        "key",
+        "value"
+      ],
+      "unique": []
+    },
+    {
+      "name": "scans",
+      "group": "Түгендеу",
+      "purpose": "Түгендеу сеансының қорытындысы, табылған және жетіспеген жабдық саны.",
+      "pk": [
+        "id"
+      ],
+      "columns": [
+        "id",
+        "created_at",
+        "source",
+        "results_json",
+        "matched_count",
+        "missing_count",
+        "unknown_count",
+        "changed_count"
+      ],
+      "key_fields": [
+        "source",
+        "results_json",
+        "matched_count",
+        "missing_count"
+      ],
+      "unique": []
+    },
+    {
+      "name": "app_users",
+      "group": "Аккаунт",
+      "purpose": "Клиент пен әкімшінің профилі, рөлі, белсенділігі және құпиясөз хэші.",
+      "pk": [
+        "id"
+      ],
+      "columns": [
+        "id",
+        "full_name",
+        "email",
+        "password_hash",
+        "department",
+        "is_admin",
+        "active",
+        "email_verified",
+        "auth_version",
+        "created_at",
+        "updated_at"
+      ],
+      "key_fields": [
+        "full_name",
+        "email",
+        "is_admin",
+        "active",
+        "auth_version"
+      ],
+      "unique": [
+        "email"
+      ]
+    },
+    {
+      "name": "auth_attempts",
+      "group": "Аккаунт",
+      "purpose": "Пошта мекенжайы бойынша сәтсіз кірулер саны мен уақытша бұғаттау мерзімі.",
+      "pk": [
+        "email"
+      ],
+      "columns": [
+        "email",
+        "failures",
+        "blocked_until"
+      ],
+      "key_fields": [
+        "email",
+        "failures",
+        "blocked_until"
+      ],
+      "unique": []
+    },
+    {
+      "name": "auth_codes",
+      "group": "Аккаунт",
+      "purpose": "Растау кодының хэші, мақсаты, мерзімі және қолданылу күйі.",
+      "pk": [
+        "id"
+      ],
+      "columns": [
+        "id",
+        "user_id",
+        "email",
+        "purpose",
+        "code_hash",
+        "created_at",
+        "expires_at",
+        "attempts",
+        "consumed"
+      ],
+      "key_fields": [
+        "user_id",
+        "purpose",
+        "expires_at",
+        "consumed"
+      ],
+      "unique": []
+    },
+    {
+      "name": "code_requests",
+      "group": "Аккаунт",
+      "purpose": "Код сұратылған уақыт пен мақсатты сақтайды.",
+      "pk": [
+        "id"
+      ],
+      "columns": [
+        "id",
+        "email",
+        "purpose",
+        "created_at"
+      ],
+      "key_fields": [
+        "email",
+        "purpose",
+        "created_at"
+      ],
+      "unique": []
+    },
+    {
+      "name": "account_events",
+      "group": "Аккаунт",
+      "purpose": "Кіру, рөл мен аккаунт күйі өзгерістерінің журналы.",
+      "pk": [
+        "id"
+      ],
+      "columns": [
+        "id",
+        "happened_at",
+        "user_id",
+        "actor",
+        "action",
+        "details"
+      ],
+      "key_fields": [
+        "user_id",
+        "actor",
+        "action",
+        "happened_at"
+      ],
+      "unique": []
+    },
+    {
+      "name": "campus_rooms",
+      "group": "Кампус",
+      "purpose": "Аудитория атауы, ғимарат, қабат, қажетті орындар және байланыс тұлғасы.",
+      "pk": [
+        "id"
+      ],
+      "columns": [
+        "id",
+        "name",
+        "building",
+        "floor",
+        "kind",
+        "required_seats",
+        "contact",
+        "notes"
+      ],
+      "key_fields": [
+        "name",
+        "building",
+        "floor",
+        "required_seats"
+      ],
+      "unique": [
+        "name"
+      ]
+    },
+    {
+      "name": "service_tickets",
+      "group": "Жөндеу",
+      "purpose": "Ақау өтінімі, жауапты маман, нәтижесі, клиент иесі және акт деректерінің көшірмесі.",
+      "pk": [
+        "id"
+      ],
+      "columns": [
+        "id",
+        "asset_id",
+        "asset_label",
+        "location",
+        "title",
+        "description",
+        "reporter",
+        "assignee",
+        "priority",
+        "status",
+        "blocks_use",
+        "resolution",
+        "created_at",
+        "updated_at",
+        "mobile_request_id",
+        "mobile_photo_path",
+        "reporter_user_id",
+        "repair_act_snapshot"
+      ],
+      "key_fields": [
+        "asset_id",
+        "reporter_user_id",
+        "assignee",
+        "status",
+        "resolution",
+        "repair_act_snapshot"
+      ],
+      "unique": [
+        "asset_id, mobile_request_id (mobile_request_id IS NOT NULL)"
+      ]
+    },
+    {
+      "name": "ticket_events",
+      "group": "Жөндеу",
+      "purpose": "Өтінімнің күй өзгерістерін, пікірлерін және жүйелік оқиға деректерін сақтайды.",
+      "pk": [
+        "id"
+      ],
+      "columns": [
+        "id",
+        "ticket_id",
+        "happened_at",
+        "actor",
+        "message",
+        "event_data"
+      ],
+      "key_fields": [
+        "ticket_id",
+        "happened_at",
+        "actor",
+        "message",
+        "event_data"
+      ],
+      "unique": []
+    },
+    {
+      "name": "asset_profiles",
+      "group": "Паспорт",
+      "purpose": "Жабдықтың қосымша карточкасы, фото жолы мен кепілдік мерзімі.",
+      "pk": [
+        "asset_id"
+      ],
+      "columns": [
+        "asset_id",
+        "photo_path",
+        "warranty_until",
+        "notes"
+      ],
+      "key_fields": [
+        "asset_id",
+        "photo_path",
+        "warranty_until"
+      ],
+      "unique": []
+    },
+    {
+      "name": "asset_documents",
+      "group": "Паспорт",
+      "purpose": "Жабдық құжатының атауы, салыстырмалы файл жолы және қосылған уақыты.",
+      "pk": [
+        "id"
+      ],
+      "columns": [
+        "id",
+        "asset_id",
+        "title",
+        "relative_path",
+        "added_at"
+      ],
+      "key_fields": [
+        "asset_id",
+        "title",
+        "relative_path",
+        "added_at"
+      ],
+      "unique": []
+    },
+    {
+      "name": "health_observations",
+      "group": "Талдау",
+      "purpose": "Жабдықтың күн бойынша техникалық бағасы, жөндеу саны және тоқтау уақыты.",
+      "pk": [
+        "id"
+      ],
+      "columns": [
+        "id",
+        "asset_id",
+        "recorded_on",
+        "condition_score",
+        "repairs_12m",
+        "downtime_hours",
+        "note",
+        "source"
+      ],
+      "key_fields": [
+        "asset_id",
+        "recorded_on",
+        "condition_score",
+        "repairs_12m",
+        "downtime_hours"
+      ],
+      "unique": [
+        "asset_id, recorded_on"
+      ]
+    },
+    {
+      "name": "analysis_history",
+      "group": "Талдау",
+      "purpose": "Талдау кірісінің сақталған көшірмесі, бақылау хэші және нәтиже.",
+      "pk": [
+        "id"
+      ],
+      "columns": [
+        "id",
+        "user_id",
+        "happened_at",
+        "kind",
+        "title",
+        "input_json",
+        "result_json",
+        "input_sha256"
+      ],
+      "key_fields": [
+        "user_id",
+        "kind",
+        "input_json",
+        "result_json",
+        "input_sha256"
+      ],
+      "unique": []
+    },
+    {
+      "name": "email_history",
+      "group": "Хабарлама",
+      "purpose": "Жіберілімнің алушысы, тақырыбы, тіркеме атауы және жеткізу күйі.",
+      "pk": [
+        "id"
+      ],
+      "columns": [
+        "id",
+        "user_id",
+        "happened_at",
+        "recipient",
+        "subject",
+        "attachment_name",
+        "status",
+        "details"
+      ],
+      "key_fields": [
+        "user_id",
+        "recipient",
+        "subject",
+        "status",
+        "happened_at"
+      ],
+      "unique": []
+    }
+  ],
+  "relations": [
+    {
+      "parent": "app_users",
+      "parent_column": "id",
+      "child": "auth_codes",
+      "column": "user_id",
+      "cardinality": "1 : 0..N",
+      "on_delete": "NO ACTION",
+      "nullable": false
+    },
+    {
+      "parent": "assets",
+      "parent_column": "id",
+      "child": "service_tickets",
+      "column": "asset_id",
+      "cardinality": "1 : 0..N",
+      "on_delete": "SET NULL",
+      "nullable": true
+    },
+    {
+      "parent": "service_tickets",
+      "parent_column": "id",
+      "child": "ticket_events",
+      "column": "ticket_id",
+      "cardinality": "1 : 0..N",
+      "on_delete": "CASCADE",
+      "nullable": false
+    },
+    {
+      "parent": "assets",
+      "parent_column": "id",
+      "child": "asset_profiles",
+      "column": "asset_id",
+      "cardinality": "1 : 0..1",
+      "on_delete": "CASCADE",
+      "nullable": false
+    },
+    {
+      "parent": "assets",
+      "parent_column": "id",
+      "child": "asset_documents",
+      "column": "asset_id",
+      "cardinality": "1 : 0..N",
+      "on_delete": "CASCADE",
+      "nullable": false
+    },
+    {
+      "parent": "assets",
+      "parent_column": "id",
+      "child": "health_observations",
+      "column": "asset_id",
+      "cardinality": "1 : 0..N",
+      "on_delete": "CASCADE",
+      "nullable": false
+    },
+    {
+      "parent": "app_users",
+      "parent_column": "id",
+      "child": "analysis_history",
+      "column": "user_id",
+      "cardinality": "1 : 0..N",
+      "on_delete": "NO ACTION",
+      "nullable": false
+    },
+    {
+      "parent": "app_users",
+      "parent_column": "id",
+      "child": "email_history",
+      "column": "user_id",
+      "cardinality": "1 : 0..N",
+      "on_delete": "NO ACTION",
+      "nullable": false
+    }
+  ],
+  "postgres_version": "16.16",
+  "logical_links": [
+    {
+      "source": "service_tickets.reporter_user_id",
+      "target": "app_users.id",
+      "description": "Клиенттің жеке өтінімін табу үшін қызмет сеанстағы user_id мен өтінім иесін салыстырады. Баған бос болуы мүмкін. Схемада сыртқы кілт жарияланбаған."
+    },
+    {
+      "source": "assets.location",
+      "target": "campus_rooms.name",
+      "description": "Кампус қызметі жабдық тұрған жердің атауын аудитория атауымен сәйкестендіреді. Бұл мәтін бойынша байланыс."
+    },
+    {
+      "source": "audit.asset_id",
+      "target": "assets.id",
+      "description": "Аудит жазбасында идентификатор және өзгеріске дейінгі/кейінгі мәндер сақталады. Жабдық жойылса да аудит жазбасы қалады."
+    },
+    {
+      "source": "account_events.user_id",
+      "target": "app_users.id",
+      "description": "Оқиғаны пайдаланушыға сәйкестендіретін міндетті емес идентификатор. Дерекқор деңгейінде FK қойылмаған."
+    }
+  ],
+  "modules": [
+    {
+      "name": "Кіру және тіркелу",
+      "purpose": "Тіркелу, кіру, сеансты және белсенділікті тексеру.",
+      "entry": "AccountService.register / login / require",
+      "store": "app_users, auth_attempts, account_events"
+    },
+    {
+      "name": "Пайдаланушыларды басқару",
+      "purpose": "Клиентті растау, аккаунтты бұғаттау, рөлін өзгерту.",
+      "entry": "AccountService.activate / set_admin_role",
+      "store": "app_users, account_events"
+    },
+    {
+      "name": "Жабдық тізілімі",
+      "purpose": "Қосу, іздеу, өзгерту, басқа орынға ауыстыру және жою.",
+      "entry": "Database.list_assets / add_asset / move_asset",
+      "store": "assets, audit"
+    },
+    {
+      "name": "Каталог және клиент кабинеті",
+      "purpose": "Құрылғыны таңдау, өзінің өтінімдерін көру, қосымша мәлімет беру.",
+      "entry": "ClientPortal.catalog / my_tickets / add_comment",
+      "store": "assets, service_tickets, ticket_events"
+    },
+    {
+      "name": "Әкімшінің жөндеу тақтасы",
+      "purpose": "Нөмірмен іздеу, маманға тағайындау және шешімін тіркеу.",
+      "entry": "CampusService.tickets / claim_ticket / update_ticket",
+      "store": "service_tickets, ticket_events"
+    },
+    {
+      "name": "Акт және басып шығару",
+      "purpose": "Аяқталған өтінім деректерін оқып, баспа көрінісін не A4 PDF құрастыру.",
+      "entry": "repair_act_record / show_repair_act / write_act_pdf",
+      "store": "service_tickets.repair_act_snapshot"
+    },
+    {
+      "name": "Цифрлық паспорт",
+      "purpose": "Жабдық профилін, кепілдік мерзімін және қосымша құжаттарды жүргізу.",
+      "entry": "CampusService.profile / save_profile / attach_document",
+      "store": "assets, asset_profiles, asset_documents"
+    },
+    {
+      "name": "Кампус картасы",
+      "purpose": "Аудиторияларды жабдық орналасуымен салыстыру, пайдалануға дайын орындарды есептеу.",
+      "entry": "CampusService.rooms / sync_rooms / readiness",
+      "store": "campus_rooms, assets, service_tickets"
+    },
+    {
+      "name": "Түгендеу",
+      "purpose": "Сканерлеу нәтижесін тізіліммен салыстыру және сеанс қорытындысын жазу.",
+      "entry": "reconcile_assets / Database.record_scan",
+      "store": "assets, scans, audit"
+    },
+    {
+      "name": "ЖИ және шешім қабылдау",
+      "purpose": "Техникалық белгілерден ұсыныс алу, TOPSIS бойынша ауыстыру басымдығын есептеу.",
+      "entry": "AIEngine.predict / rank_assets / HistoryService.save_analysis",
+      "store": "assets, analysis_history"
+    },
+    {
+      "name": "Техникалық күй тарихы",
+      "purpose": "Құрылғының күйін күн бойынша тіркеу және өзгеруін қарау.",
+      "entry": "CampusService.record_observation / observations",
+      "store": "assets, health_observations"
+    },
+    {
+      "name": "Мобильді QR",
+      "purpose": "Браузерде карточканы ашу, сипаттама мен қосымша фото жіберу.",
+      "entry": "MobileReportStore.get_public_asset / submit_report",
+      "store": "assets, service_tickets, ticket_events"
+    },
+    {
+      "name": "Тарих және хат жіберу",
+      "purpose": "Талдау нәтижесін қайта ашу, жіберілген хаттың күйін тіркеу.",
+      "entry": "HistoryService.analysis / record_email / search",
+      "store": "analysis_history, email_history"
+    },
+    {
+      "name": "Интерфейс және дизайн",
+      "purpose": "Үш тіл арасынан таңдау, кабинет көрінісін сақтау.",
+      "entry": "ClientPortal.set_appearance / set_language",
+      "store": "settings және Qt интерфейс баптаулары"
+    }
+  ],
+  "tech": [
+    {
+      "name": "Python",
+      "version": "3.14.7",
+      "purpose": "Windows бағдарламасының орындау ортасы."
+    },
+    {
+      "name": "PySide6",
+      "version": "6.12.0",
+      "purpose": "Әкімші мен клиент интерфейсі, A4 көрінісі және PDF."
+    },
+    {
+      "name": "SQLite",
+      "version": "3.50.4",
+      "purpose": "Жергілікті файлдағы база және тасымалданатын көшірме."
+    },
+    {
+      "name": "PostgreSQL",
+      "version": "16.16",
+      "purpose": "SQL сервері. Деректер құрылымы осы нақты нұсқада тексерілді."
+    },
+    {
+      "name": "psycopg",
+      "version": "3.3.9",
+      "purpose": "Python мен PostgreSQL арасындағы драйвер."
+    },
+    {
+      "name": "argon2-cffi",
+      "version": "25.1.0",
+      "purpose": "Аккаунт құпиясөзінің хэшін есептеу және тексеру."
+    },
+    {
+      "name": "qrcode",
+      "version": "8.2",
+      "purpose": "Мобильді жабдық карточкасын ашатын QR белгісін құрастыру."
+    },
+    {
+      "name": "python-barcode",
+      "version": "0.16.1",
+      "purpose": "Жабдықтың штрихкод жапсырмасын жасау."
+    }
+  ],
+  "routes": [
+    {
+      "scope": "REST",
+      "method": "GET",
+      "path": "/assets",
+      "access": "Белсенді клиент немесе әкімші",
+      "input": "Сеанс",
+      "output": "200 — жабдықтар тізімі."
+    },
+    {
+      "scope": "REST",
+      "method": "GET",
+      "path": "/assets/{id}",
+      "access": "Белсенді клиент немесе әкімші",
+      "input": "Жабдық ID",
+      "output": "200 — ID, инвентарлық нөмір, атау, бөлме."
+    },
+    {
+      "scope": "REST",
+      "method": "POST",
+      "path": "/assets",
+      "access": "Әкімші",
+      "input": "Жабдық деректері (JSON)",
+      "output": "201 — қосылған жабдық."
+    },
+    {
+      "scope": "REST",
+      "method": "PUT",
+      "path": "/assets/{id}",
+      "access": "Әкімші",
+      "input": "ID және жаңа деректер (JSON)",
+      "output": "200 — өзгертілген жабдық."
+    },
+    {
+      "scope": "REST",
+      "method": "DELETE",
+      "path": "/assets/{id}",
+      "access": "Әкімші",
+      "input": "Жабдық ID",
+      "output": "204 — жазба жойылды, жауап денесі бос."
+    },
+    {
+      "scope": "REST",
+      "method": "GET",
+      "path": "/users/{id}",
+      "access": "Әкімші",
+      "input": "Пайдаланушы ID",
+      "output": "200 — пайдаланушы ID және әкімші белгісі."
+    },
+    {
+      "scope": "QR",
+      "method": "GET / HEAD",
+      "path": "/a/{id}.{s}",
+      "access": "Жабдықтың жарамды QR сілтемесі",
+      "input": "Құрылғы сілтемесі",
+      "output": "200 — карточка және ақау формасы. HEAD тек тақырыптарды береді."
+    },
+    {
+      "scope": "QR",
+      "method": "POST",
+      "path": "/a/{id}.{s}",
+      "access": "QR формасын ашқан адам",
+      "input": "Сипаттама, қажет болса фото және пайдалануға кедергі белгісі",
+      "output": "303 — қабылданған өтінімнің түбіртегіне бағыттау."
+    },
+    {
+      "scope": "QR",
+      "method": "GET / HEAD",
+      "path": "/a/{id}.{s}/sent/{t}.{r}",
+      "access": "Жарамды түбіртек сілтемесі",
+      "input": "Құрылғы және өтінім нөмірі",
+      "output": "200 — жіберілген өтінімнің нөмірі. HEAD денесіз."
+    },
+    {
+      "scope": "Сервистік",
+      "method": "GET",
+      "path": "/health/{nonce}",
+      "access": "Сервердің қызметтік тексерісі",
+      "input": "Бір реттік тексеру мәні",
+      "output": "200 — сервер данасын растауға арналған мәтіндік жауап."
+    }
+  ],
+  "routes_note": "Алты REST операциясы зертханалық loopback адаптеріне тиесілі. QR үшін пайдаланушыға арналған екі URL үлгісі бар. Карточка GET, HEAD, POST; түбіртек GET және HEAD қабылдайды. Қызметтік /health жолы пайдаланушы операцияларынан бөлек. s пен r — қолтаңбалардың орынбасары, t — өтінім нөмірі.",
+  "workflow": [
+    "Клиент өз сеансында каталогтан жабдықты таңдап, тақырып пен ақау сипаттамасын жібереді.",
+    "ClientPortal өтінімге сеанстағы пайдаланушы ID-сін бекітеді. CampusService жазба мен ашылу оқиғасын бір транзакцияда сақтайды.",
+    "Әкімші IT-0001 сияқты нөмірмен карточканы табады. Орындаушыны енгізеді немесе «Өзіме тағайындау» әрекетін қолданады.",
+    "Аяқтау кезінде нақты орындаушы мен жөндеу нәтижесі тексеріледі. Күй, жабу сәтіндегі деректер көшірмесі және оқиға бірге жазылады.",
+    "Клиент өзіне тиесілі аяқталған өтінімді таңдайды. Қолданба деректерге рұқсатты тексеріп, A4 актісін баспаға немесе PDF файлына шығарады."
+  ],
+  "sources": [
+    "inventory_app/db.py",
+    "inventory_app/postgres_schema.sql",
+    "inventory_app/postgres_db.py",
+    "inventory_app/accounts.py",
+    "inventory_app/campus_service.py",
+    "inventory_app/client_portal.py",
+    "inventory_app/history_service.py",
+    "inventory_app/repair_act.py",
+    "inventory_app/mobile_qr.py",
+    "inventory_app/mobile_reports.py",
+    "inventory_app/inventory_service.py",
+    "inventory_app/ai_engine.py",
+    "inventory_app/decision.py",
+    "inventory_app/i18n.py",
+    "lab8/server.py"
+  ],
+  "measured_commit": "53625b338c10c1eb625d17ee460cdf997824a3ff",
+  "provenance": "Database.initialize(seed=False), AccountService, CampusService.initialize(), HistoryService қолданылып, уақытша SQLite базасы ашылды. PRAGMA table_info, index_list, index_info және foreign_key_list арқылы кестелер, өрістер, PK, бірегейлік пен FK оқылды. Бөлек уақытша PostgreSQL 16.16 серверінде PostgresDatabase.initialize(seed=False) шақырылды. information_schema бойынша 17 кесте, 138 баған атауы, 17 негізгі кілт және 8 сыртқы кілттің атауы мен жою ережесі іс жүзінде сәйкес келді. SQLite ішкі sqlite_sequence кестесі тізімге кірмейді."
+}
