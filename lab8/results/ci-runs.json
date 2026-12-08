@@ -1,0 +1,120 @@
+[
+  {
+    "stage": "red",
+    "id": 48016516921,
+    "url": "https://github.com/Ramazan251/AIU-Campus-IT/actions/runs/48016516921",
+    "head": "b0d4e3d0d00d4f802568ef7be761a4ba6c309bc9",
+    "branch": "lab8-quality",
+    "event": "push",
+    "conclusion": "failure",
+    "job": "https://github.com/Ramazan251/AIU-Campus-IT/actions/runs/48016516921/job/147306777170",
+    "runner": [
+      "ubuntu-latest"
+    ],
+    "tests": 81,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 1,
+    "passed": 78,
+    "seconds": "1.053",
+    "failures_detail": [
+      {
+        "test": "test_replacement_cost_equal_to_budget_is_affordable",
+        "error": "lab8/tests/test_budget_boundary.py:15: in test_replacement_cost_equal_to_budget_is_affordable\n    assert len(result[\"selected\"]) == 0\nE   AssertionError: assert 1 == 0\nE    +  where 1 = len([{'id': 1, 'name': '', 'inventory_no': 'LAB8-001', 'ai_priority': 75.0, ...}])"
+      },
+      {
+        "test": "test_train_holdout_split_and_dataset_fingerprint_are_auditable",
+        "error": "tests/test_ai_decision.py:145: in test_train_holdout_split_and_dataset_fingerprint_are_auditable\n    self.assertEqual(\nE   AssertionError: 'f282b81d57c24ce7d3d5aca70170ff66d3b6f6f10bb49a7650d5096fe6228c91' != 'b2652dff6d3f73dc0d4ef09f06d5997dd8f5d23a93f7dfa7a1ac31ee8ec7fe03'\nE   - f282b81d57c24ce7d3d5aca70170ff66d3b6f6f10bb49a7650d5096fe6228c91\nE   + b2652dff6d3f73dc0d4ef09f06d5997dd8f5d23a93f7dfa7a1ac31ee8ec7fe03"
+      }
+    ],
+    "skipped_detail": [
+      {
+        "test": "test_json_inference_matches_sklearn_on_all_750_holdout_rows",
+        "reason": "Optional sklearn training dependencies are not installed"
+      }
+    ]
+  },
+  {
+    "stage": "intermediate",
+    "id": 48016614233,
+    "url": "https://github.com/Ramazan251/AIU-Campus-IT/actions/runs/48016614233",
+    "head": "5baaa43f821c13c6fbd184cd8a7e4769f3d28f51",
+    "branch": "lab8-quality",
+    "event": "push",
+    "conclusion": "failure",
+    "job": "https://github.com/Ramazan251/AIU-Campus-IT/actions/runs/48016614233/job/147307086838",
+    "runner": [
+      "ubuntu-latest"
+    ],
+    "tests": 81,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 1,
+    "passed": 79,
+    "seconds": "0.741",
+    "failures_detail": [
+      {
+        "test": "test_train_holdout_split_and_dataset_fingerprint_are_auditable",
+        "error": "tests/test_ai_decision.py:145: in test_train_holdout_split_and_dataset_fingerprint_are_auditable\n    self.assertEqual(\nE   AssertionError: 'f282b81d57c24ce7d3d5aca70170ff66d3b6f6f10bb49a7650d5096fe6228c91' != 'b2652dff6d3f73dc0d4ef09f06d5997dd8f5d23a93f7dfa7a1ac31ee8ec7fe03'\nE   - f282b81d57c24ce7d3d5aca70170ff66d3b6f6f10bb49a7650d5096fe6228c91\nE   + b2652dff6d3f73dc0d4ef09f06d5997dd8f5d23a93f7dfa7a1ac31ee8ec7fe03"
+      }
+    ],
+    "skipped_detail": [
+      {
+        "test": "test_json_inference_matches_sklearn_on_all_750_holdout_rows",
+        "reason": "Optional sklearn training dependencies are not installed"
+      }
+    ]
+  },
+  {
+    "stage": "green",
+    "id": 48016771062,
+    "url": "https://github.com/Ramazan251/AIU-Campus-IT/actions/runs/48016771062",
+    "head": "70dc5d9bc9279592f36802dd9f699d0cd881c472",
+    "branch": "lab8-quality",
+    "event": "push",
+    "conclusion": "success",
+    "job": "https://github.com/Ramazan251/AIU-Campus-IT/actions/runs/48016771062/job/147307603417",
+    "runner": [
+      "ubuntu-latest"
+    ],
+    "tests": 81,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1,
+    "passed": 80,
+    "seconds": "0.764",
+    "failures_detail": [],
+    "skipped_detail": [
+      {
+        "test": "test_json_inference_matches_sklearn_on_all_750_holdout_rows",
+        "reason": "Optional sklearn training dependencies are not installed"
+      }
+    ]
+  },
+  {
+    "stage": "main",
+    "id": 48017140033,
+    "url": "https://github.com/Ramazan251/AIU-Campus-IT/actions/runs/48017140033",
+    "head": "22ca234b0389a4dfd1296946d476dfc3acd5cd41",
+    "branch": "main",
+    "event": "push",
+    "conclusion": "success",
+    "job": "https://github.com/Ramazan251/AIU-Campus-IT/actions/runs/48017140033/job/147308833563",
+    "runner": [
+      "ubuntu-latest"
+    ],
+    "tests": 103,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1,
+    "passed": 102,
+    "seconds": "3.461",
+    "failures_detail": [],
+    "skipped_detail": [
+      {
+        "test": "test_json_inference_matches_sklearn_on_all_750_holdout_rows",
+        "reason": "Optional sklearn training dependencies are not installed"
+      }
+    ]
+  }
+]

@@ -1,0 +1,125 @@
+{
+  "tests": 23,
+  "passed": 23,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "junit_seconds": 3.333,
+  "cases": [
+    {
+      "name": "test_replacement_cost_equal_to_budget_is_affordable",
+      "status": "passed",
+      "seconds": "0.002"
+    },
+    {
+      "name": "test_http_crud_commits_to_project_database",
+      "status": "passed",
+      "seconds": "1.429"
+    },
+    {
+      "name": "test_api_invalid_body[empty_object]",
+      "status": "passed",
+      "seconds": "0.020"
+    },
+    {
+      "name": "test_api_invalid_body[array_body]",
+      "status": "passed",
+      "seconds": "0.026"
+    },
+    {
+      "name": "test_api_invalid_body[missing_required]",
+      "status": "passed",
+      "seconds": "0.006"
+    },
+    {
+      "name": "test_api_malformed_json",
+      "status": "passed",
+      "seconds": "0.003"
+    },
+    {
+      "name": "test_api_zero_byte_body",
+      "status": "passed",
+      "seconds": "0.004"
+    },
+    {
+      "name": "test_second_user_cannot_duplicate_inventory_number",
+      "status": "passed",
+      "seconds": "0.014"
+    },
+    {
+      "name": "test_api_unknown_user_id",
+      "status": "passed",
+      "seconds": "0.016"
+    },
+    {
+      "name": "test_api_login_required",
+      "status": "passed",
+      "seconds": "0.004"
+    },
+    {
+      "name": "test_api_admin_action_is_role_scoped",
+      "status": "passed",
+      "seconds": "0.026"
+    },
+    {
+      "name": "test_registration_rejects_weak_password[empty]",
+      "status": "passed",
+      "seconds": "0.001"
+    },
+    {
+      "name": "test_registration_rejects_weak_password[common]",
+      "status": "passed",
+      "seconds": "0.001"
+    },
+    {
+      "name": "test_unknown_login_does_not_create_session",
+      "status": "passed",
+      "seconds": "0.227"
+    },
+    {
+      "name": "test_error_and_log_omit_synthetic_marker",
+      "status": "passed",
+      "seconds": "0.203"
+    },
+    {
+      "name": "test_sqlite_rollback_is_durable",
+      "status": "passed",
+      "seconds": "0.027"
+    },
+    {
+      "name": "test_condition_boundaries[min]",
+      "status": "passed",
+      "seconds": "0.001"
+    },
+    {
+      "name": "test_condition_boundaries[max]",
+      "status": "passed",
+      "seconds": "0.001"
+    },
+    {
+      "name": "test_condition_outside_range[below_min]",
+      "status": "passed",
+      "seconds": "0.001"
+    },
+    {
+      "name": "test_condition_outside_range[above_max]",
+      "status": "passed",
+      "seconds": "0.001"
+    },
+    {
+      "name": "test_minimum_password_length_is_accepted",
+      "status": "passed",
+      "seconds": "0.000"
+    },
+    {
+      "name": "test_structured_asset_name_is_rejected[list]",
+      "status": "passed",
+      "seconds": "0.022"
+    },
+    {
+      "name": "test_structured_asset_name_is_rejected[object]",
+      "status": "passed",
+      "seconds": "0.531"
+    }
+  ]
+}
