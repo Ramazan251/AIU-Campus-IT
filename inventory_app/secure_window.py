@@ -8,7 +8,8 @@ import tempfile
 from PySide6.QtCore import Qt, QSize, Signal, QTimer, QDate
 from PySide6.QtWidgets import (QFrame,QVBoxLayout,QHBoxLayout,
     QFormLayout,QLineEdit,QComboBox,QCheckBox,QDateEdit,QMessageBox,QDialog,QFileDialog,QTextEdit,QSizePolicy)
-from .accounts import AuthenticatedDatabase, SessionError
+from .accounts import AccountError, AuthenticatedDatabase
+from .account_management import AccountManagementDialog
 from .account_dialogs import AsyncDialog,ChangePasswordDialog,SMTPDialog,EmailReportDialog,password_field
 from .history_service import HistoryService
 from .i18n import tr, watch_language
@@ -22,6 +23,7 @@ NAV_ICONS.update({13:'passport',14:'clock'})
 
 
 class SecureMainWindow(PremiumMainWindow):
+    WORKSPACE_LABEL = 'Әкімші кабинеті'
     sessionClosed=Signal(bool)  # True: return to login; False: quit application
     PAGE_NAMES=PremiumMainWindow.PAGE_NAMES+['Жеке профиль','Әрекеттер тарихы']
     PAGE_HINTS=PremiumMainWindow.PAGE_HINTS+[
@@ -30,14 +32,15 @@ class SecureMainWindow(PremiumMainWindow):
 
     def __init__(self,raw_db,project_dir,accounts,token,mailer):
         self.accounts,self.token,self.mailer=accounts,token,mailer
-        self.user=accounts.require(token)
+        self.user=accounts.require(token,admin=True)
         self.history=HistoryService(raw_db,accounts)
         self._account_ready=False
         self._return_to_login=False
         self._expired=False
+        self._session_closed=False
         self._analysis_inputs={}
         super().__init__(AuthenticatedDatabase(raw_db,accounts,token),project_dir)
-        self.setWindowTitle('AIU Campus IT 3.1.2 · Кампусты басқару')
+        self.setWindowTitle('AIU Campus IT 3.1.2 · Әкімші кабинеті')
         self._build_profile()
         self._build_history()
         self._account_ready=True
@@ -51,9 +54,21 @@ class SecureMainWindow(PremiumMainWindow):
         self.session_timer.timeout.connect(self.check_session)
         self.session_timer.start(5000)
 
+    def _translate_result_details(self):
+        if self._session_closed or self._expired:
+            return
+        try:
+            self.accounts.require(self.token, admin=True)
+            super()._translate_result_details()
+        except AccountError:
+            self.check_session()
+
     def _build_shell(self):
         super()._build_shell()
         sidebar = self.findChild(QFrame, 'sidebar')
+        self.manage_users_button = action('Пайдаланушылар', self.manage_users, 'passport')
+        self.manage_users_button.setToolTip('Пайдаланушыларды басқару')
+        sidebar.layout().insertWidget(sidebar.layout().count()-1, self.manage_users_button)
         footer = QFrame()
         footer.setObjectName('accountFooter')
         footer_layout = QHBoxLayout(footer)
@@ -74,9 +89,6 @@ class SecureMainWindow(PremiumMainWindow):
         self.logout_button.setToolTip('Аккаунттан шығу')
         footer_layout.addWidget(self.logout_button)
         sidebar.layout().addWidget(footer)
-        if not self.user['is_admin']:
-            self.database_chip.setEnabled(False)
-            self.database_chip.setToolTip('Деректер базасының кестелерін әкімші көре алады.')
 
     def open_database_browser(self):
         from .database_browser_dialog import DatabaseBrowserDialog
@@ -90,14 +102,11 @@ class SecureMainWindow(PremiumMainWindow):
     def _build_reports(self):
         super()._build_reports()
         self.report_actions.insertWidget(1, action('Поштамен жіберу', self.email_report, 'file'))
-        if not self.user['is_admin']:
-            self.report_backup_button.setEnabled(False)
-            self.report_backup_button.setToolTip('Резервтік көшірмені әкімші жасай алады.')
 
     def navigate(self,index):
         if self._account_ready:
-            try:self.accounts.require(self.token)
-            except SessionError:
+            try:self.accounts.require(self.token,admin=True)
+            except AccountError:
                 self.check_session();return
         super().navigate(index)
         if self._account_ready:
@@ -127,17 +136,17 @@ class SecureMainWindow(PremiumMainWindow):
         vl.addLayout(form)
         row=QHBoxLayout();row.addWidget(action('Код жіберу',self.send_verification,'file'))
         row.addWidget(action('Кодты растау',self.confirm_verification,'check',True));vl.addLayout(row);layout.addWidget(verify)
-        if self.user['is_admin']:
-            config,cl=card('Әкімші құралдары')
-            cl.addWidget(label('Деректер базасы: '+getattr(self.db,'connection_label','SQLite'),'section',True))
-            cl.addWidget(action('База байланысын тексеру',self.check_database_connection,'check'))
-            cl.addWidget(action('База кестелерін ашу',self.open_database_browser,'grid'))
-            cl.addWidget(label('SMTP — есеп пен бір реттік кодтарды жіберуге арналған. Құпиясөз бағдарлама коды мен базаға ашық түрде жазылмайды.','muted',True))
-            cl.addWidget(action('Пошта баптауы (SMTP)',self.smtp_settings,'settings',True))
-            self.users_table=table(['ID','Аты-жөні','Пошта','Құқығы','Күйі'], translated_columns=(3,4));cl.addWidget(self.users_table)
-            row=QHBoxLayout();row.addWidget(action('Таңдалған аккаунтты растау',lambda:self.activate_user(True),'check'))
-            row.addWidget(action('Қолжетімділікті тоқтату',lambda:self.activate_user(False),'alert'))
-            cl.addLayout(row);layout.addWidget(config)
+        config,cl=card('Әкімші құралдары')
+        cl.addWidget(action('Пайдаланушыларды басқару', self.manage_users, 'passport'))
+        cl.addWidget(label('Деректер базасы: '+getattr(self.db,'connection_label','SQLite'),'section',True))
+        cl.addWidget(action('База байланысын тексеру',self.check_database_connection,'check'))
+        cl.addWidget(action('База кестелерін ашу',self.open_database_browser,'grid'))
+        cl.addWidget(label('SMTP — есеп пен бір реттік кодтарды жіберуге арналған. Құпиясөз бағдарлама коды мен базаға ашық түрде жазылмайды.','muted',True))
+        cl.addWidget(action('Пошта баптауы (SMTP)',self.smtp_settings,'settings',True))
+        self.users_table=table(['ID','Аты-жөні','Пошта','Құқығы','Күйі'], translated_columns=(3,4));cl.addWidget(self.users_table)
+        row=QHBoxLayout();row.addWidget(action('Таңдалған аккаунтты растау',lambda:self.activate_user(True),'check'))
+        row.addWidget(action('Қолжетімділікті тоқтату',lambda:self.activate_user(False),'alert'))
+        cl.addLayout(row);layout.addWidget(config)
         layout.addWidget(label('Бұл — оқу жобасының тіркелгісі. AIU/Platonus аккаунтымен байланыспайды. Фото мен құжаттар осы компьютердегі data/media бумасында сақталады.','caption',True))
         layout.addStretch();self._add_page(content)
 
@@ -150,18 +159,19 @@ class SecureMainWindow(PremiumMainWindow):
         except Exception as exc:self.error(exc)
 
     def refresh_profile(self):
-        self.user=self.accounts.require(self.token)
+        self.user=self.accounts.require(self.token,admin=True)
         self.profile_name.setText(self.user['full_name']);self.profile_department.setText(self.user['department'])
         self.profile_email.setText(self.user['email']);self.new_email.setText(self.user['email'])
         self.user_chip.setText(self.user['full_name'])
         self.user_chip.setToolTip(self.user['full_name'] + ' · Жеке профиль')
         self.profile_name.setToolTip('Өзгертіп болған соң «Профильді сақтау» батырмасын басыңыз.')
-        role='Әкімші' if self.user['is_admin'] else 'Қызметкер'
         state='Пошта расталған' if self.user['email_verified'] else 'Пошта әлі расталмаған'
-        self.profile_summary.setText(f"{role} · {state}\nАккаунт құрылған: {self.user['created_at'][:10]}")
-        if hasattr(self,'users_table'):
-            users=self.accounts.users(self.token)
-            set_rows(self.users_table,[[u['id'],u['full_name'],u['email'],'Әкімші' if u['is_admin'] else 'Қызметкер','Белсенді' if u['active'] else 'Растауды күтеді / бұғатталған'] for u in users],[u['id'] for u in users])
+        self.profile_summary.setText(f"Әкімші · {state}\nАккаунт құрылған: {self.user['created_at'][:10]}")
+        self._refresh_profile_users()
+
+    def _refresh_profile_users(self):
+        users=self.accounts.users(self.token)
+        set_rows(self.users_table,[[u['id'],u['full_name'],u['email'],'Әкімші' if u['is_admin'] else 'Клиент','Белсенді' if u['active'] else 'Растауды күтеді / бұғатталған'] for u in users],[u['id'] for u in users])
 
     def save_profile_account(self):
         try:
@@ -196,12 +206,24 @@ class SecureMainWindow(PremiumMainWindow):
         if QMessageBox.question(self,'Пайдаланушыны '+verb,f'Таңдалған аккаунтты {verb} керек пе?',
             QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,QMessageBox.StandardButton.No)!=QMessageBox.StandardButton.Yes:return
         try:
-            self.accounts.activate(self.token,int(ident),active);self.refresh_profile();self.notify('Аккаунт күйі жаңарды.')
+            self.accounts.activate(self.token,int(ident),active);self._refresh_profile_users();self.notify('Аккаунт күйі жаңарды.')
         except Exception as exc:self.error(exc)
+
+    def manage_users(self):
+        try:
+            dialog = AccountManagementDialog(self.accounts, self.token, self)
+            try:
+                dialog.exec()
+            finally:
+                dialog.deleteLater()
+            if not self._expired:
+                self._refresh_profile_users()
+        except Exception as exc:
+            self.error(exc)
 
     def email_report(self):
         try:
-            self.accounts.require(self.token)
+            self.accounts.require(self.token,admin=True)
             self.mailer.ensure_ready()
             with tempfile.TemporaryDirectory() as directory:
                 report=Path(directory)/'AIU_inventory_report.pdf'
@@ -285,7 +307,7 @@ class SecureMainWindow(PremiumMainWindow):
             self.history_rows=self.history.search(self.token,self.history_query.text(),kind,start,end,action=self.history_action.currentData() or '')
             self.history_detail.clear()
             set_rows(self.history_table,[[r['time'],r['kind'],r['action'],r['actor'],r['details']] for r in self.history_rows],[r['ref'] for r in self.history_rows])
-            self.history_count.setText(f'{len(self.history_rows)} жол көрсетілді. Іздеу шартына сәйкес ең соңғы 300 жазба. Қызметкер өз аккаунтының талдау/пошта тарихын, әкімші барлық пайдаланушының тарихын көреді.')
+            self.history_count.setText(f'{len(self.history_rows)} жазба көрсетілді. Барлық пайдаланушының тарихынан іздеуге сәйкес келетін соңғы 300 жазба қамтылады.')
         except Exception as exc:self.error(exc)
 
     def _selected_history(self):
@@ -335,7 +357,7 @@ class SecureMainWindow(PremiumMainWindow):
         path,_=QFileDialog.getSaveFileName(self,tr('Тарих CSV'),'AIU_history.csv','CSV (*.csv)')
         if not path:return
         try:
-            self.accounts.require(self.token)
+            self.accounts.require(self.token,admin=True)
             self.history.export_csv(self.token,path,self.history_rows)
             self.notify('Көрсетілген тарих CSV файлына сақталды.')
         except Exception as exc:self.error(exc)
@@ -375,8 +397,8 @@ class SecureMainWindow(PremiumMainWindow):
         # The next click after expiry should return to login, not show repeated
         # SQL warnings or leave another account's data available in dialogs.
         if hasattr(self,'_account_ready') and self._account_ready:
-            try:self.accounts.require(self.token)
-            except SessionError:
+            try:self.accounts.require(self.token,admin=True)
+            except AccountError:
                 self.check_session();return
         super().error(exc)
 
@@ -389,8 +411,8 @@ class SecureMainWindow(PremiumMainWindow):
         return any(dialog.worker is not None for dialog in self.findChildren(AsyncDialog))
 
     def check_session(self):
-        try:self.accounts.require(self.token)
-        except SessionError:
+        try:self.accounts.require(self.token,admin=True)
+        except AccountError:
             self._expired=True;self._return_to_login=True;self.centralWidget().setEnabled(False)
             for dialog in self.findChildren(QDialog):
                 dialog.setEnabled(False)
@@ -398,6 +420,9 @@ class SecureMainWindow(PremiumMainWindow):
             if not self.workers and not self._dialogs_busy():self.close()
 
     def closeEvent(self,event):
+        if self._session_closed:
+            event.accept()
+            return
         if self._dialogs_busy():
             event.ignore();return
         if self._expired:
@@ -406,6 +431,7 @@ class SecureMainWindow(PremiumMainWindow):
         else:
             super().closeEvent(event)
         if event.isAccepted():
+            self._session_closed=True
             if hasattr(self,'session_timer'):self.session_timer.stop()
             self.accounts.logout(self.token)
             self.ai_results=[];self.decision_result=None

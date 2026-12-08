@@ -7,22 +7,67 @@ permissions:
 
 jobs:
   tests:
-    name: API, SQLite and project tests
+    name: API, client access and repair records
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ${{ github.run_id }}
+        ports:
+          - '127.0.0.1:5432:5432'
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      AIU_TEST_POSTGRES_URL: postgresql://postgres:${{ github.run_id }}@127.0.0.1:5432/postgres
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - name: Install backend test dependencies
-        run: python -m pip install pytest requests 'argon2-cffi>=25.1,<26'
+        run: python -m pip install pytest requests 'argon2-cffi>=25.1,<26' 'psycopg[binary]>=3.3,<4'
       - name: Run pytest
-        run: python -m pytest -v --tb=short --junitxml=lab8-results.xml lab8/tests tests/test_ai_decision.py tests/test_campus_service.py
+        run: >-
+          python -m pytest -v --tb=short --junitxml=lab8-results.xml
+          lab8/tests tests/test_ai_decision.py tests/test_campus_service.py
+          tests/test_client_portal.py tests/test_repair_act_data.py tests/test_postgres_migration.py
+          tests/test_ticket_event_history.py::TicketEventHistoryTests::test_postgresql_portable_round_trip_and_upgrade
       - name: Save test results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: lab8-pytest-results
           path: lab8-results.xml
+          if-no-files-found: warn
+
+  desktop:
+    name: Windows client, ticket history and A4 act
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install desktop and PDF test dependencies
+        run: python -m pip install -r requirements.txt pytest PyMuPDF
+      - name: Run desktop workflow and print tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+          PYTHONUTF8: '1'
+        run: >-
+          python -m pytest -v --tb=short --junitxml=desktop-results.xml
+          tests/test_client_workspace.py tests/test_ticket_desk_expanded.py
+          tests/test_ticket_event_history.py tests/test_repair_act_output.py
+      - name: Save desktop test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-pytest-results
+          path: desktop-results.xml
           if-no-files-found: warn

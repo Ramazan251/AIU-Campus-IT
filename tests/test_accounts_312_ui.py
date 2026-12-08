@@ -86,6 +86,75 @@ class AccountFlowUITests(unittest.TestCase):
         c.show_login();d=c.login_dialog;d.login_email.setText('admin@example.kz');d.login_password.setText(PASSWORD)
         self.click(d.login_button);self.wait(lambda:c.window is not None)
         self.assertEqual(c.window.stack.count(),15);self.assertIn('3.1.2',c.window.windowTitle())
+    def test_client_logout_then_admin_login_opens_distinct_workspaces(self):
+        from unittest.mock import Mock, patch
+        from inventory_app.account_controller import AccountController
+        from inventory_app.accounts import AccountError, SessionError
+        from inventory_app.client_window import ClientWindow
+        from inventory_app.secure_window import SecureMainWindow
+
+        admin_token = self.seed()
+        client = self.auth.register('UI Клиент', 'client@example.kz', PASSWORD, PASSWORD)
+        self.auth.activate(admin_token, client['id'], True)
+        controller = AccountController(self.app, self.db, ROOT, self.auth, self.mail)
+        self.controllers.append(controller)
+        controller.show_login()
+
+        def sign_in(email):
+            dialog = controller.login_dialog
+            dialog.login_email.setText(email)
+            dialog.login_password.setText(PASSWORD)
+            self.click(dialog.login_button)
+            self.wait(lambda: controller.window is not None)
+
+        sign_in('client@example.kz')
+        self.assertIsInstance(controller.window, ClientWindow)
+        client_token = controller.window.token
+        with self.assertRaises(AccountError):
+            SecureMainWindow(self.db, ROOT, self.auth, client_token, self.mail)
+        controller.mobile_qr = Mock()
+        controller.mobile_qr.resume_if_enabled.return_value = True
+        with patch.object(controller, '_mobile_ticket_id') as latest_ticket:
+            controller._refresh_mobile_tickets()
+            latest_ticket.assert_not_called()
+        controller.window.logout()
+        self.wait(lambda: controller.login_dialog is not None)
+        with self.assertRaises(SessionError):
+            self.auth.require(client_token)
+        sign_in('admin@example.kz')
+        self.assertIsInstance(controller.window, SecureMainWindow)
+        self.assertEqual(controller.window.stack.count(), 15)
+
+    def test_removing_admin_rights_closes_the_open_admin_workspace(self):
+        from inventory_app.accounts import SessionError
+
+        window = self.window()
+        closed = []
+        window.sessionClosed.connect(closed.append)
+        with self.db._transaction() as conn:
+            conn.execute('UPDATE app_users SET is_admin=0 WHERE id=?', (window.user['id'],))
+        window.navigate(13)
+        self.assertEqual(closed, [True])
+        self.assertFalse(window.isVisible())
+        with self.assertRaises(SessionError):
+            self.auth.require(window.token)
+
+    def test_prepared_report_rechecks_admin_rights_before_sending(self):
+        from unittest.mock import patch
+        from inventory_app.account_dialogs import EmailReportDialog
+
+        window = self.window()
+        dialog = EmailReportDialog(self.auth, window.token, self.mail, window.history,
+                                   [('test.pdf', b'%PDF', 'application/pdf')], window)
+        dialog.recipient.setText('recipient@example.kz')
+        with self.db._transaction() as conn:
+            conn.execute('UPDATE app_users SET is_admin=0 WHERE id=?', (window.user['id'],))
+        with patch.object(self.mail, 'send') as send:
+            dialog.submit()
+            self.wait(lambda: dialog.worker is None)
+            send.assert_not_called()
+        self.assertFalse(dialog.sent)
+
     def test_profile_edit_saves_and_refreshes_chip(self):
         w=self.window();w.navigate(13);w.profile_name.setText('Өзгерген UI есім')
         w.profile_department.setText('Кітапхана');w.save_profile_account()

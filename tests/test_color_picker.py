@@ -99,6 +99,47 @@ class EditorIntegrationTests(unittest.TestCase):
         self.win.color_edits['primary'].setText('#78648F');self.win.restore_theme()
         self.assertEqual(self.win.color_edits['primary'].text(), '#397B68')
 
+    def test_pinned_design_button_and_preset_preview_save_restore(self):
+        from PySide6.QtCore import QPoint
+        from inventory_app.themes import PRESETS
+
+        window = self.win
+        window.resize(1280, 720)
+        window.navigate(0)
+        design = window.nav_buttons[6]
+        self.assertTrue(design.isVisible())
+        design.click()
+        self.app.processEvents()
+        self.assertEqual(window.stack.currentIndex(), 6)
+        viewport = window.stack.currentWidget().viewport()
+        for control in (window.preview_colors_button, window.save_colors_button, window.restore_colors_button):
+            self.assertTrue(viewport.rect().contains(control.mapTo(viewport, QPoint(1, 1))))
+        combo = window.preset_combo
+        window.font_spin.setValue(15)
+        index = combo.findData('Шалфей жасыл')
+        combo.setCurrentIndex(index)
+        self.assertEqual(window.font_spin.value(), 15)
+        window.color_edits['primary'].setText('#12')
+        self.assertEqual(combo.currentIndex(), -1)
+        self.assertFalse(window.preview_colors_button.isEnabled())
+        self.assertFalse(window.save_colors_button.isEnabled())
+        combo.setCurrentIndex(index)
+        self.assertEqual(window.editor_theme()['colors'], PRESETS['Шалфей жасыл'])
+        self.assertTrue(window.preview_colors_button.isEnabled())
+        stored = self.db.get_setting('theme', None)
+        window.preview_colors_button.click()
+        self.assertEqual(window.theme['name'], 'Шалфей жасыл')
+        self.assertEqual(self.db.get_setting('theme', None), stored)
+        window.save_colors_button.click()
+        saved = self.db.get_setting('theme')
+        self.assertEqual(saved, window.editor_theme())
+        combo.setCurrentIndex(combo.findData('Жылы кеңсе'))
+        window.preview_colors_button.click()
+        self.assertEqual(window.theme['name'], 'Жылы кеңсе')
+        window.restore_colors_button.click()
+        self.assertEqual(window.editor_theme(), saved)
+        self.assertEqual(window.theme, saved)
+
     def test_cancel_leaves_editor_and_theme_unchanged(self):
         from PySide6.QtCore import QTimer
         from PySide6.QtGui import QColor

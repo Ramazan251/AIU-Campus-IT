@@ -16,30 +16,49 @@ import re
 import shutil
 import uuid
 
+from .ticket_history import NOTE, read_ticket_history, write_system_event
+
 TICKET_STATUSES = ("Жаңа", "Қаралуда", "Орындалуда", "Аяқталды")
 PRIORITIES = ("Төмен", "Орташа", "Жоғары", "Шұғыл")
+CLOSING_ASSIGNEE_REQUIRED = "Өтінімді аяқтау үшін жұмысты орындаған маманның аты-жөнін жазыңыз."
 COMPUTER_CATEGORIES = {"ДК", "Ноутбук"}
+
+class TicketConflict(ValueError):
+    """Another operator already changed the ticket's editable fields."""
 
 
 def now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def ensure_mobile_ticket_schema(conn, backend):
+def ensure_ticket_schema(conn, backend):
     """Upgrade only the ticket columns, under the caller's write transaction."""
     if backend == "postgresql":
         columns = {r[0] for r in conn.execute(
             "SELECT column_name FROM information_schema.columns "
             "WHERE table_schema=current_schema() AND table_name='service_tickets'"
         )}
+        event_columns = {r[0] for r in conn.execute(
+            "SELECT column_name FROM information_schema.columns "
+            "WHERE table_schema=current_schema() AND table_name='ticket_events'"
+        )}
     else:
         columns = {r["name"] for r in conn.execute("PRAGMA table_info(service_tickets)")}
-    if not columns:
+        event_columns = {r["name"] for r in conn.execute("PRAGMA table_info(ticket_events)")}
+    if not columns or not event_columns:
         raise ValueError("Алдымен негізгі бағдарламаны ашып, кампус базасын дайындаңыз.")
     if "mobile_request_id" not in columns:
         conn.execute("ALTER TABLE service_tickets ADD COLUMN mobile_request_id TEXT")
     if "mobile_photo_path" not in columns:
         conn.execute("ALTER TABLE service_tickets ADD COLUMN mobile_photo_path TEXT NOT NULL DEFAULT ''")
+    if "reporter_user_id" not in columns:
+        conn.execute("ALTER TABLE service_tickets ADD COLUMN reporter_user_id BIGINT")
+    if "repair_act_snapshot" not in columns:
+        conn.execute("ALTER TABLE service_tickets ADD COLUMN repair_act_snapshot TEXT")
+    if "event_data" not in event_columns:
+        conn.execute("ALTER TABLE ticket_events ADD COLUMN event_data TEXT")
+    conn.execute("""CREATE INDEX IF NOT EXISTS idx_tickets_reporter_user
+        ON service_tickets(reporter_user_id, id) WHERE reporter_user_id IS NOT NULL""")
     conn.execute("""CREATE UNIQUE INDEX IF NOT EXISTS idx_tickets_mobile_request
         ON service_tickets(asset_id, mobile_request_id) WHERE mobile_request_id IS NOT NULL""")
 
@@ -51,6 +70,119 @@ def clean(value: Any, field: str, limit: int = 200, required: bool = True) -> st
     if len(value) > limit:
         raise ValueError(f"{field}: ең көбі {limit} таңба.")
     return value
+
+
+def append_ticket_message(conn, ticket_id, actor, message):
+    """Append one message and update the request in the caller's transaction."""
+    message = clean(message, "Хабарлама", 2000)
+    actor = clean(actor, "Аты-жөні", 160)
+    stamp = now()
+    conn.execute("UPDATE service_tickets SET updated_at=? WHERE id=?", (stamp, ticket_id))
+    return conn.execute(
+        "INSERT INTO ticket_events(ticket_id,happened_at,actor,message,event_data) VALUES (?,?,?,?,?)",
+        (ticket_id, stamp, actor, message, NOTE),
+    ).lastrowid
+
+
+_ACT_FIELDS = ("completed_at", "closed_by", "reporter_department", "asset_name",
+               "inventory_no", "serial_no", "category")
+_LEGACY_STATUS_CHANGE = re.compile(
+    r"^(Жаңа|Қаралуда|Орындалуда|Аяқталды) → (Жаңа|Қаралуда|Орындалуда|Аяқталды); "
+    r"орындаушы: .+?; маңыздылық: (?:Төмен|Орташа|Жоғары|Шұғыл); "
+    r"пайдалануды бұғаттайды: (?:иә|жоқ)\. ", re.DOTALL,
+)
+
+
+def _legacy_completion(conn, ticket_id):
+    """Use only a consistent chain of the application's recorded status changes."""
+    state = TICKET_STATUSES[0]
+    completed_at, closed_by = "", ""
+    for event in conn.execute(
+        "SELECT happened_at,actor,message FROM ticket_events "
+        "WHERE ticket_id=? AND (event_data IS NULL OR event_data<>?) ORDER BY id",
+        (ticket_id, NOTE),
+    ):
+        message = event["message"]
+        if not isinstance(message, str):
+            return "", ""
+        if message == "Өтінім жұмысқа алынды." and state != "Аяқталды":
+            state = "Орындалуда"
+            continue
+        transition = _LEGACY_STATUS_CHANGE.match(message)
+        if transition is None:
+            continue
+        previous, current = transition.groups()
+        if previous != state:
+            return "", ""
+        if state != current and current == "Аяқталды":
+            completed_at, closed_by = event["happened_at"], event["actor"]
+        state = current
+    if state == "Аяқталды" and completed_at:
+        try:
+            if datetime.fromisoformat(completed_at).tzinfo is not None:
+                return completed_at, closed_by
+        except (TypeError, ValueError):
+            pass
+    return "", ""
+
+
+def _predates_completion(updated_at, completed_at):
+    try:
+        changed = datetime.fromisoformat(updated_at)
+        completed = datetime.fromisoformat(completed_at)
+        return changed.tzinfo is not None and completed.tzinfo is not None and changed < completed
+    except (ValueError, TypeError):
+        return False
+
+
+def _closure_context(conn, ticket, stamp, actor, *, legacy=False):
+    """Preserve asset identity and reporter department as known at completion."""
+    data = dict.fromkeys(_ACT_FIELDS, "")
+    data.update(completed_at=stamp, closed_by=actor)
+    label = ticket["asset_label"]
+    if label and label.count(" · ") == 1:
+        data["inventory_no"], data["asset_name"] = label.split(" · ", 1)
+    if ticket["asset_id"] is not None:
+        asset = conn.execute(
+            "SELECT name,inventory_no,serial_no,category,updated_at FROM assets WHERE id=?",
+            (ticket["asset_id"],),
+        ).fetchone()
+        # Older records have no snapshot. Rows changed at or after the event
+        # (timestamps have second precision) cannot establish historical values.
+        if asset is not None and (not legacy or _predates_completion(asset["updated_at"], stamp)):
+            data.update(asset_name=asset["name"], inventory_no=asset["inventory_no"],
+                        serial_no=asset["serial_no"], category=asset["category"])
+    if ticket["reporter_user_id"] is not None:
+        reporter = conn.execute(
+            "SELECT department,updated_at FROM app_users WHERE id=?", (ticket["reporter_user_id"],)
+        ).fetchone()
+        if reporter is not None and (not legacy or _predates_completion(reporter["updated_at"], stamp)):
+            data["reporter_department"] = reporter["department"]
+    return data
+
+
+def repair_act_record(conn, ticket):
+    """Assemble one printable, whitelisted record from an already authorized row."""
+    if ticket["status"] != "Аяқталды":
+        raise ValueError("Акт тек аяқталған өтінімге қолжетімді.")
+    saved = ticket["repair_act_snapshot"]
+    if saved is None:
+        stamp, actor = _legacy_completion(conn, ticket["id"])
+        context = _closure_context(conn, ticket, stamp, actor, legacy=True)
+    else:
+        try:
+            context = json.loads(saved)
+            if not isinstance(context, dict) or not all(isinstance(context.get(k), str) for k in _ACT_FIELDS):
+                raise ValueError()
+        except (TypeError, ValueError):
+            raise ValueError("Актінің сақталған деректері жарамсыз.") from None
+    fields = ("id", "status", "priority", "title", "description", "resolution",
+              "reporter", "assignee", "created_at", "location", "asset_label")
+    result = {key: ticket[key] for key in fields}
+    result.update({key: context[key] for key in _ACT_FIELDS})
+    result["act_number"] = f"IT-{ticket['id']:04d}"
+    result["is_room"] = ticket["asset_id"] is None and ticket["asset_label"] == "Бөлме бойынша"
+    return result
 
 
 def integer(value: Any, field: str, low: int, high: int) -> int:
@@ -97,14 +229,17 @@ class CampusService:
         self.migration_backup = None
 
     def initialize(self):
+        self.initialize_schema()
+        self.sync_rooms()
+        self.capture_today()
+
+    def initialize_schema(self):
         version = self.db.get_setting("campus_schema_version", 0)
         if int(version) > 1:
             raise ValueError("Кампус базасы жаңарақ нұсқаға тиесілі.")
         if getattr(self.db, 'backend', 'sqlite') == 'postgresql':
             if int(version) != 1:
                 raise ValueError('PostgreSQL кампус кестелері дайын емес. Базаны баптаңыз.')
-            self.sync_rooms()
-            self.capture_today()
             return
         if not version and self.db.path != ":memory:":
             original = Path(self.db.path)
@@ -126,11 +261,12 @@ class CampusService:
                 priority TEXT NOT NULL, status TEXT NOT NULL,
                 blocks_use INTEGER NOT NULL DEFAULT 1 CHECK(blocks_use IN (0,1)),
                 resolution TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
-                mobile_request_id TEXT, mobile_photo_path TEXT NOT NULL DEFAULT '')""",
+                mobile_request_id TEXT, mobile_photo_path TEXT NOT NULL DEFAULT '', reporter_user_id BIGINT,
+                repair_act_snapshot TEXT)""",
             """CREATE TABLE IF NOT EXISTS ticket_events (
                 id INTEGER PRIMARY KEY AUTOINCREMENT, ticket_id INTEGER NOT NULL
                 REFERENCES service_tickets(id) ON DELETE CASCADE,
-                happened_at TEXT NOT NULL, actor TEXT NOT NULL, message TEXT NOT NULL)""",
+                happened_at TEXT NOT NULL, actor TEXT NOT NULL, message TEXT NOT NULL, event_data TEXT)""",
             """CREATE TABLE IF NOT EXISTS asset_profiles (
                 asset_id INTEGER PRIMARY KEY REFERENCES assets(id) ON DELETE CASCADE,
                 photo_path TEXT NOT NULL DEFAULT '', warranty_until TEXT NOT NULL DEFAULT '',
@@ -152,10 +288,8 @@ class CampusService:
         with self.db._transaction() as conn:
             for sql in statements:
                 conn.execute(sql)
-            ensure_mobile_ticket_schema(conn, "sqlite")
+            ensure_ticket_schema(conn, "sqlite")
             conn.execute("INSERT OR REPLACE INTO settings(key,value) VALUES ('campus_schema_version','1')")
-        self.sync_rooms()
-        self.capture_today()
 
     def sync_rooms(self):
         """Add only previously unseen inventory locations. User settings stay intact."""
@@ -201,7 +335,7 @@ class CampusService:
         with self.db._transaction() as conn:
             return self._insert_ticket(conn, data)
 
-    def _insert_ticket(self, conn, data, *, mobile_request_id=None, mobile_photo_path=""):
+    def _insert_ticket(self, conn, data, *, mobile_request_id=None, mobile_photo_path="", reporter_user_id=None):
         aid = data.get("asset_id") or None
         asset = conn.execute("SELECT inventory_no, name, location FROM assets WHERE id=?", (aid,)).fetchone() if aid else None
         if aid and not asset:
@@ -219,13 +353,12 @@ class CampusService:
         stamp = now()
         tid = conn.execute("""INSERT INTO service_tickets
             (asset_id,asset_label,location,title,description,reporter,assignee,priority,status,
-             blocks_use,created_at,updated_at,mobile_request_id,mobile_photo_path)
-            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+             blocks_use,created_at,updated_at,mobile_request_id,mobile_photo_path,reporter_user_id)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (aid, f"{asset['inventory_no']} · {asset['name']}" if asset else "Бөлме бойынша", location,
              title, description, reporter, assignee, priority, TICKET_STATUSES[0], int(bool(data.get("blocks_use", True))),
-             stamp, stamp, mobile_request_id, mobile_photo_path)).lastrowid
-        conn.execute("INSERT INTO ticket_events(ticket_id,happened_at,actor,message) VALUES (?,?,?,?)",
-                     (tid, stamp, reporter, "Өтінім ашылды. " + title))
+             stamp, stamp, mobile_request_id, mobile_photo_path, reporter_user_id)).lastrowid
+        write_system_event(conn, tid, stamp, reporter, "opened", title=title)
         return tid
 
     def ticket_photo(self, ticket_id):
@@ -242,7 +375,13 @@ class CampusService:
     def tickets(self, search="", status="", asset_id=None):
         with self.db._lock:
             rows = [dict(r) for r in self.db._conn.execute("SELECT * FROM service_tickets ORDER BY id DESC")]
+        for row in rows:
+            row.pop("repair_act_snapshot", None)
         q = search.strip().casefold()
+        if re.fullmatch(r"it-[0-9]+", q):
+            number = q[3:].lstrip("0")
+            rows = [row for row in rows if str(row["id"]) == number]
+            q = ""
         return [r for r in rows if (not status or r["status"] == status)
                 and (asset_id is None or r["asset_id"] == asset_id)
                 and (not q or q in " ".join(str(v) for v in r.values()).casefold())]
@@ -250,33 +389,91 @@ class CampusService:
     def ticket(self, ticket_id):
         with self.db._lock:
             row = self.db._conn.execute("SELECT * FROM service_tickets WHERE id=?", (ticket_id,)).fetchone()
-            return dict(row) if row else None
+            if row is None:
+                return None
+            result = dict(row)
+            result.pop("repair_act_snapshot", None)
+            return result
 
-    def update_ticket(self, ticket_id, *, status, assignee="", priority="Орташа", resolution="", actor="IT маманы", blocks_use=True):
+    def repair_act(self, ticket_id):
+        if type(ticket_id) is not int or not 0 < ticket_id < 2**63:
+            raise ValueError("Өтінім табылмады.")
+        with self.db._lock:
+            conn = self.db._conn
+            ticket = conn.execute("SELECT * FROM service_tickets WHERE id=?", (ticket_id,)).fetchone()
+            if ticket is None:
+                raise ValueError("Өтінім табылмады.")
+            return repair_act_record(conn, ticket)
+
+    def update_ticket(self, ticket_id, *, status, assignee=None, priority="Орташа", resolution="", actor="IT маманы", blocks_use=True, expected=None, client_reply=""):
         if status not in TICKET_STATUSES or priority not in PRIORITIES:
             raise ValueError("Күй мен маңыздылықты тізімнен таңдаңыз.")
-        assignee = clean(assignee, "Орындаушы", 160, False)
         resolution = clean(resolution, "Шешімі / түсіндірме", 4000, False)
         actor = clean(actor, "Өзгертуші", 160)
         if status == "Аяқталды" and not resolution:
             raise ValueError("Аяқтау үшін мәселенің шешімін жазыңыз.")
-        if status == "Орындалуда" and not assignee:
-            raise ValueError("Орындаушыны көрсетіңіз.")
         with self.db._transaction() as conn:
             old = conn.execute("SELECT * FROM service_tickets WHERE id=?", (ticket_id,)).fetchone()
             if not old:
                 raise ValueError("Өтінім табылмады.")
+            fields = ("status", "assignee", "priority", "resolution", "blocks_use")
+            if expected is not None and any(old[key] != expected[key] for key in fields):
+                raise TicketConflict("Өтінімді басқа әкімші өзгертті. Соңғы нұсқасын қайта ашыңыз.")
+            if status == "Аяқталды" and assignee is None:
+                assignee = old["assignee"]
+            assignee = clean(assignee, "Орындаушы", 160, False)
+            if status == "Аяқталды" and not assignee:
+                raise ValueError(CLOSING_ASSIGNEE_REQUIRED)
+            if status == "Орындалуда" and not assignee:
+                raise ValueError("Орындаушыны көрсетіңіз.")
             if old["status"] == "Аяқталды" and status != "Аяқталды" and not resolution:
                 raise ValueError("Қайта ашу себебін жазыңыз.")
+            values = (status, assignee, priority, resolution, int(bool(blocks_use)))
+            if tuple(old[key] for key in fields) != values:
+                stamp = now()
+                snapshot = old["repair_act_snapshot"] if status == "Аяқталды" else None
+                if status == "Аяқталды" and old["status"] != status:
+                    snapshot = json.dumps(_closure_context(conn, old, stamp, actor), ensure_ascii=False)
+                conn.execute("""UPDATE service_tickets SET status=?,assignee=?,priority=?,resolution=?,
+                                blocks_use=?,updated_at=?,repair_act_snapshot=? WHERE id=?""",
+                             (*values, stamp, snapshot, ticket_id))
+                write_system_event(conn, ticket_id, stamp, actor, "changed", previous=old["status"],
+                                   current=status, assignee=assignee, priority=priority,
+                                   blocked=bool(blocks_use), resolution=resolution)
+            if client_reply.strip():
+                if old["reporter_user_id"] is None:
+                    raise ValueError("Бұл өтінім клиент аккаунтына байланыстырылмаған.")
+                if old["status"] == status == "Аяқталды":
+                    raise ValueError("Жауап беру үшін өтінімді қайта ашыңыз.")
+                append_ticket_message(conn, ticket_id, actor, client_reply)
+
+    def claim_ticket(self, ticket_id, actor):
+        actor = clean(actor, "Орындаушы", 160)
+        with self.db._transaction() as conn:
             stamp = now()
-            conn.execute("UPDATE service_tickets SET status=?,assignee=?,priority=?,resolution=?,blocks_use=?,updated_at=? WHERE id=?",
-                         (status, assignee, priority, resolution, int(bool(blocks_use)), stamp, ticket_id))
-            message = f"{old['status']} → {status}; орындаушы: {assignee or 'тағайындалмаған'}; маңыздылық: {priority}; пайдалануды бұғаттайды: {'иә' if blocks_use else 'жоқ'}. {resolution}"
-            conn.execute("INSERT INTO ticket_events(ticket_id,happened_at,actor,message) VALUES (?,?,?,?)", (ticket_id, stamp, actor, message))
+            claimed = conn.execute(
+                """UPDATE service_tickets SET assignee=?, status='Орындалуда', updated_at=?
+                   WHERE id=? AND assignee='' AND status<>'Аяқталды'""",
+                (actor, stamp, ticket_id),
+            )
+            if not claimed.rowcount:
+                raise TicketConflict("Өтінім жабылған немесе оған орындаушы тағайындалған.")
+            write_system_event(conn, ticket_id, stamp, actor, "claimed")
+
+    def reply_to_client(self, ticket_id, actor, message):
+        with self.db._transaction() as conn:
+            ticket = conn.execute(
+                "SELECT reporter_user_id, status FROM service_tickets WHERE id=?", (ticket_id,)
+            ).fetchone()
+            if not ticket or ticket["reporter_user_id"] is None:
+                raise ValueError("Бұл өтінім клиент аккаунтына байланыстырылмаған.")
+            if ticket["status"] == "Аяқталды":
+                raise ValueError("Жауап беру үшін өтінімді қайта ашыңыз.")
+            return append_ticket_message(conn, ticket_id, actor, message)
 
     def ticket_events(self, ticket_id):
         with self.db._lock:
-            return [dict(r) for r in self.db._conn.execute("SELECT * FROM ticket_events WHERE ticket_id=? ORDER BY id DESC", (ticket_id,))]
+            return read_ticket_history(self.db._conn, ticket_id)
 
     def readiness(self):
         assets = self.db.list_assets()

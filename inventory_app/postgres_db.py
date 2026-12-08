@@ -253,7 +253,7 @@ class PostgresDatabase(Database):
                 self._raise_safe(exc)
 
     def initialize(self, seed: bool = True):
-        from .campus_service import ensure_mobile_ticket_schema
+        from .campus_service import ensure_ticket_schema
         sql = self._sql
         with self._transaction() as conn:
             exists = self._raw.execute('SELECT to_regclass(%s)',
@@ -272,7 +272,7 @@ class PostgresDatabase(Database):
             for statement in schema.split(';'):
                 if statement.strip():
                     self._raw.execute(statement)
-            ensure_mobile_ticket_schema(conn, self.backend)
+            ensure_ticket_schema(conn, self.backend)
             for key in ('postgres_schema_version', 'accounts_schema_version', 'campus_schema_version'):
                 conn.execute('INSERT INTO settings(key,value) VALUES (?,?) ON CONFLICT(key) DO NOTHING', (key, '1'))
             if seed and not self.get_setting('sample_seeded', False):

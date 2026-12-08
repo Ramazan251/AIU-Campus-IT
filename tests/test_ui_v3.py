@@ -47,7 +47,7 @@ class RealQtTests(unittest.TestCase):
         self.win.ticket_search.setText("unmatched-search")
         self.win.refresh_campus()
         self.assertEqual(Counter(self.win.ticket_donut.values), Counter({"Жаңа": 1}))
-        self.win.campus.update_ticket(ticket_id, status="Аяқталды", resolution="Кабель ауыстырылды")
+        self.win.campus.update_ticket(ticket_id, status="Аяқталды", resolution="Кабель ауыстырылды", assignee="Маман")
         self.win.refresh_campus()
         self.assertEqual(Counter(self.win.ticket_donut.values), Counter({"Аяқталды": 1}))
 

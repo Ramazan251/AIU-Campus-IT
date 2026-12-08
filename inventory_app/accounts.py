@@ -272,22 +272,53 @@ class AccountService:
             self._event(conn,'Құпиясөз өзгерді',user,'Басқа сеанстар аяқталды')
 
     def users(self, token: str) -> list[dict]:
-        self.require(token,admin=True)
         with self.db._lock:
+            self.require(token,admin=True)
             return [self._public(row) for row in self.db._conn.execute('SELECT * FROM app_users ORDER BY id')]
 
     def activate(self, token: str, user_id: int, active: bool):
-        admin = self.require(token,admin=True)
-        if user_id == admin['id']:
-            raise AccountError("Өз аккаунтыңызды бұғаттай алмайсыз.")
         with self.db._transaction() as conn:
-            self.require(token,admin=True)
-            row = conn.execute('SELECT * FROM app_users WHERE id=?',(user_id,)).fetchone()
+            admin = self.require(token, admin=True)
+            if not isinstance(active, bool):
+                raise AccountError("Аккаунт күйі дұрыс емес.")
+            row = conn.execute('SELECT id,active,auth_version FROM app_users WHERE id=?',(user_id,)).fetchone()
             if not row: raise AccountError("Пайдаланушы табылмады.")
-            conn.execute('UPDATE app_users SET active=?,auth_version=auth_version+1,updated_at=? WHERE id=?', (int(bool(active)),stamp(self.clock()),user_id))
+            user_id = row['id']
+            if user_id == admin['id']:
+                raise AccountError("Өз аккаунтыңызды бұғаттай алмайсыз.")
+            if bool(row['active']) == active:
+                return
+            conn.execute('UPDATE app_users SET active=?,auth_version=auth_version+1,updated_at=? WHERE id=?', (int(active),stamp(self.clock()),user_id))
             self._event(conn, 'Аккаунт расталды' if active else 'Аккаунт бұғатталды', admin, f"Пайдаланушы ID: {user_id}")
-            for key,s in list(self.sessions.items()):
-                if s.user_id == user_id: self.sessions.pop(key,None)
+        self._discard_old_sessions(user_id, row['auth_version'])
+
+    def set_admin_role(self, token: str, user_id: int, *, is_admin: bool):
+        """Change another user's role and invalidate sessions from the old role."""
+        with self.db._transaction() as conn:
+            admin = self.require(token, admin=True)
+            if not isinstance(is_admin, bool):
+                raise AccountError("Аккаунт рөлі дұрыс емес.")
+            target = conn.execute('SELECT id,is_admin,active,auth_version FROM app_users WHERE id=?', (user_id,)).fetchone()
+            if target is None:
+                raise AccountError("Пайдаланушы табылмады.")
+            user_id = target['id']
+            if user_id == admin['id']:
+                raise AccountError("Өз рөліңізді өзгерте алмайсыз.")
+            if bool(target['is_admin']) == is_admin:
+                return
+            if is_admin and not target['active']:
+                raise AccountError("Әкімші рөлін беру үшін алдымен аккаунтты белсендіріңіз.")
+            conn.execute('''UPDATE app_users SET is_admin=?,auth_version=auth_version+1,updated_at=?
+                            WHERE id=?''', (int(is_admin), stamp(self.clock()), user_id))
+            action = 'Әкімші рөлі берілді' if is_admin else 'Клиент рөлі берілді'
+            self._event(conn, action, admin, f"Пайдаланушы ID: {user_id}")
+        self._discard_old_sessions(user_id, target['auth_version'])
+
+    def _discard_old_sessions(self, user_id, previous_version):
+        with self.db._lock:
+            for key, session in list(self.sessions.items()):
+                if session.user_id == user_id and session.version <= previous_version:
+                    self.sessions.pop(key, None)
 
     def _throttle_code(self, email: str, purpose: str):
         now = self.clock()
@@ -406,7 +437,7 @@ class _SessionCursor:
 
     def _call(self, name, *args):
         with self.__database._lock:
-            self.__accounts.require(self.__token)
+            self.__accounts.require(self.__token, admin=True)
             return getattr(self.__cursor, name)(*args)
 
     def fetchone(self):
@@ -425,7 +456,7 @@ class _SessionCursor:
 
     def _property(self, name):
         with self.__database._lock:
-            self.__accounts.require(self.__token)
+            self.__accounts.require(self.__token, admin=True)
             return getattr(self.__cursor, name)
 
     @property
@@ -439,7 +470,7 @@ class _SessionCursor:
 
     def __next__(self):
         with self.__database._lock:
-            self.__accounts.require(self.__token)
+            self.__accounts.require(self.__token, admin=True)
             return next(self.__cursor)
 
 
@@ -454,7 +485,7 @@ class _SessionConnection:
 
     def _execute(self, method, *args):
         with self.__database._lock:
-            self.__accounts.require(self.__token)
+            self.__accounts.require(self.__token, admin=True)
             cursor = getattr(self.__database._conn, method)(*args)
             return _SessionCursor(cursor, self.__database, self.__accounts, self.__token)
 
@@ -466,30 +497,28 @@ class _SessionConnection:
 
 
 class AuthenticatedDatabase:
-    """Session-gated facade retaining the existing inventory Database interface.
+    """Administrator workspace access to inventory, settings and campus operations.
 
-    AccountService keeps the raw database privately. GUI and CampusService use
-    this facade. This is NOT encryption and is not a sandbox for hostile code.
+    Check the current role again when using a retained method, connection or cursor.
     """
     def __init__(self, database, accounts: AccountService, token: str):
-        accounts.require(token)
+        accounts.require(token, admin=True)
         self._database, self._accounts, self._token = database, accounts, token
         self.__connection = _SessionConnection(database, accounts, token)
 
     @property
     def _conn(self):
-        self._accounts.require(self._token)
+        self._accounts.require(self._token, admin=True)
         return self.__connection
 
     def __getattr__(self, name: str):
-        admin_only = name in {'backup', 'close', 'initialize'}
-        self._accounts.require(self._token, admin=admin_only)
+        self._accounts.require(self._token, admin=True)
         value = getattr(self._database, name)
         # Do not treat arbitrary callable data objects as methods.
         if inspect.ismethod(value) or inspect.isfunction(value):
             def guarded(*args, **kwargs):
                 with self._database._lock:
-                    user = self._accounts.require(self._token, admin=admin_only)
+                    user = self._accounts.require(self._token, admin=True)
                     result = value(*args, **kwargs)
                     if name in {'add_asset','update_asset','delete_asset','move_asset',
                                 'import_assets_csv','record_scan'}:
@@ -503,9 +532,9 @@ class AuthenticatedDatabase:
 
     @contextmanager
     def _transaction(self):
-        self._accounts.require(self._token)
+        self._accounts.require(self._token, admin=True)
         with self._database._transaction():
-            self._accounts.require(self._token)
+            self._accounts.require(self._token, admin=True)
             yield self.__connection
             # Expiry during a transaction must roll it back, not commit it.
-            self._accounts.require(self._token)
+            self._accounts.require(self._token, admin=True)

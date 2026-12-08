@@ -58,7 +58,7 @@ class MobileReportStoreTests(unittest.TestCase):
         photo = self.campus.ticket_photo(tid)
         self.assertEqual(photo.read_bytes(), jpeg)
         self.assertNotIn(aid, {rid for room in self.campus.readiness() for rid in room['ready_ids']})
-        self.campus.update_ticket(tid, status='Аяқталды', resolution='Жөнделді')
+        self.campus.update_ticket(tid, status='Аяқталды', resolution='Жөнделді', assignee='Маман')
         self.assertIn(aid, {rid for room in self.campus.readiness() for rid in room['ready_ids']})
         backup = self.root / 'backup.zip'
         self.campus.backup_bundle(backup)
@@ -78,7 +78,9 @@ class MobileReportStoreTests(unittest.TestCase):
             conn.execute('ALTER TABLE service_tickets DROP COLUMN mobile_request_id')
             conn.execute('ALTER TABLE service_tickets DROP COLUMN mobile_photo_path')
         old_snapshot = inspect_sqlite(self.db.path)
-        self.assertEqual(old_snapshot.rows['service_tickets'][0][-2:], (None, ''))
+        old_ticket = dict(zip(SOURCE_COLUMNS['service_tickets'], old_snapshot.rows['service_tickets'][0]))
+        self.assertIsNone(old_ticket['mobile_request_id'])
+        self.assertEqual(old_ticket['mobile_photo_path'], '')
         with self.db._lock:
             self.db._conn.execute('DELETE FROM health_observations')
         self.store.prepare()

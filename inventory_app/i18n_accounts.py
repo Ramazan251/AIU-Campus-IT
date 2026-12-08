@@ -1,6 +1,12 @@
 """Interface text for account, password and mail dialogs."""
 
 RU = {
+    "Әкімші кабинеті": "Кабинет администратора",
+    "AIU Campus IT 3.1.2 · Әкімші кабинеті": "AIU Campus IT 3.1.2 · Кабинет администратора",
+    "Клиент": "Клиент",
+    "Аккаунтыңызбен кіргенде клиент немесе әкімші кабинеті ашылады.": "После входа откроется кабинет клиента или администратора.",
+    "Тіркелген соң әкімші клиент аккаунтыңызды белсендіреді.": "После регистрации администратор активирует ваш аккаунт клиента.",
+    "Бұл базадағы алғашқы аккаунт әкімші болады.": "Первый зарегистрированный пользователь становится администратором этой базы.",
     "AIU Campus IT — SMTP сынағы": "AIU Campus IT — проверка SMTP",
     "Бұл — сіз бастаған сынақ хаты. SMTP қосылымы жұмыс істейді.": "Это запрошенное вами тестовое письмо. Соединение SMTP работает.",
     "КБ": "КБ",
@@ -139,6 +145,7 @@ RU = {
 }
 
 TEMPLATES = {
+    "{count} жазба көрсетілді. Барлық пайдаланушының тарихынан іздеуге сәйкес келетін соңғы 300 жазба қамтылады.": "Записей: {count}. Показаны последние 300 совпадений в истории всех пользователей.",
     "{length} таңба · Құпиясөз талабы орындалды.": "Символов: {length} · Требования к паролю выполнены.",
     "Аты-жөні: {minimum}–{maximum} таңба енгізіңіз.": "ФИО: введите от {minimum} до {maximum} символов.",
     "Бөлім: {minimum}–{maximum} таңба енгізіңіз.": "Отдел: введите от {minimum} до {maximum} символов.",
@@ -150,6 +157,12 @@ TEMPLATES = {
 }
 
 EN = {
+    "Әкімші кабинеті": "Administrator workspace",
+    "AIU Campus IT 3.1.2 · Әкімші кабинеті": "AIU Campus IT 3.1.2 · Administrator workspace",
+    "Клиент": "Client",
+    "Аккаунтыңызбен кіргенде клиент немесе әкімші кабинеті ашылады.": "Sign in to open your client or administrator workspace.",
+    "Тіркелген соң әкімші клиент аккаунтыңызды белсендіреді.": "An administrator will activate your client account after registration.",
+    "Бұл базадағы алғашқы аккаунт әкімші болады.": "The first person to register becomes the administrator of this database.",
     "AIU Campus IT — SMTP сынағы": "AIU Campus IT — SMTP test",
     "Бұл — сіз бастаған сынақ хаты. SMTP қосылымы жұмыс істейді.": "This is the test email you requested. Your SMTP connection is working.",
     "КБ": "KB",
@@ -288,6 +301,7 @@ EN = {
 }
 
 EN_TEMPLATES = {
+    "{count} жазба көрсетілді. Барлық пайдаланушының тарихынан іздеуге сәйкес келетін соңғы 300 жазба қамтылады.": "Showing {count} records from the latest 300 matches across all users.",
     "{length} таңба · Құпиясөз талабы орындалды.": "{length} characters · Password requirements met.",
     "Аты-жөні: {minimum}–{maximum} таңба енгізіңіз.": "Enter a full name of {minimum}–{maximum} characters.",
     "Бөлім: {minimum}–{maximum} таңба енгізіңіз.": "Enter a department name of {minimum}–{maximum} characters.",

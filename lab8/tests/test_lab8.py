@@ -101,16 +101,33 @@ def test_api_zero_byte_body(api):
                     expected=400) == {"error": "empty_body"}
 
 
-def test_second_user_cannot_duplicate_inventory_number(api):
+def test_admin_cannot_duplicate_inventory_number(api):
     data = equipment("L8-COPY")
     first = api.call("POST", "/assets", json=data, expected=201)
     other = dict(data, serial_no="SN-SECOND")
     try:
-        conflict = api.call("POST", "/assets", role="member", json=other, expected=409)
+        conflict = api.call("POST", "/assets", role="admin", json=other, expected=409)
         assert conflict == {"error": "duplicate_asset"}
         assert [row["id"] for row in api.db.list_assets(search="L8-COPY")] == [first["id"]]
     finally:
         api.call("DELETE", f"/assets/{first['id']}", expected=204)
+
+
+def test_client_can_read_catalog_but_cannot_change_assets(api):
+    data = equipment("L8-ROLES")
+    asset = api.call("POST", "/assets", json=data, expected=201)
+    item = f"/assets/{asset['id']}"
+    assert set(asset) == {"id", "inventory_no", "name", "location"}
+    assert api.call("GET", item, role="member", expected=200) == asset
+    for method, path, options in [
+        ("POST", "/assets", {"json": equipment("L8-OTHER")}),
+        ("PUT", item, {"json": dict(data, location="B-203")}),
+        ("DELETE", item, {}),
+    ]:
+        assert api.call(method, path, role="member", expected=403, **options) == {"error": "admin_required"}
+    assert asset in api.call("GET", "/assets", role="member", expected=200)["items"]
+    assert api.db.list_assets(search="L8-OTHER") == []
+    api.call("DELETE", item, expected=204)
 
 
 def test_api_unknown_user_id(api):

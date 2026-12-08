@@ -8,7 +8,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-from PySide6.QtCore import Slot, Qt, QTimer, QUrl
+from PySide6.QtCore import QSignalBlocker, Slot, Qt, QTimer, QUrl
 from PySide6.QtGui import QColor, QDesktopServices, QTextDocument, QIcon
 from PySide6.QtPrintSupport import QPrinter
 from PySide6.QtWidgets import (
@@ -95,7 +95,7 @@ class MainWindow(QMainWindow):
         "ЖИ талдауы",
         "Шешім қабылдау",
         "Есептер",
-        "Баптаулар",
+        "Дизайн",
         "Жоба туралы",
     ]
     PAGE_HINTS = [
@@ -1394,19 +1394,20 @@ class MainWindow(QMainWindow):
         language_box, language_layout = card("Интерфейс тілі")
         self.language_combo = language_selector(language_box)
         language_layout.addWidget(self.language_combo, 0, Qt.AlignmentFlag.AlignLeft)
-        layout.addWidget(language_box)
         top, tl = card("Түстерді өзіңіз таңдаңыз")
         tl.addWidget(label("Түс кодын жазудың қажеті жоқ: төмендегі түсті карточканы басып, палитрадан ұнаған реңкті таңдаңыз.", "muted", True))
         row = QHBoxLayout()
         self.preset_combo = QComboBox()
         set_translated_choices(self.preset_combo, list(PRESETS), self.theme["name"] if self.theme["name"] in PRESETS else DEFAULT)
         self.preset_combo.setPlaceholderText("Жеке түстер")
+        self.preset_combo.setAccessibleName("Дайын үйлесім")
         row.addWidget(label("Дайын үйлесім"))
         row.addWidget(self.preset_combo, 1)
         self.font_spin = QSpinBox()
         self.font_spin.setRange(11, 18)
         self.font_spin.setValue(self.theme["font_size"])
         self.font_spin.setSuffix(" px")
+        self.font_spin.setAccessibleName("Қаріп")
         row.addWidget(label("Қаріп"))
         row.addWidget(self.font_spin)
         tl.addLayout(row)
@@ -1414,8 +1415,20 @@ class MainWindow(QMainWindow):
         name_row.addWidget(label("Тақырып атауы"))
         self.theme_name = QLineEdit(self.theme["name"])
         self.theme_name.setMaxLength(60)
+        self.theme_name.setAccessibleName("Тақырып атауы")
         name_row.addWidget(self.theme_name, 1)
         tl.addLayout(name_row)
+        actions = QHBoxLayout()
+        self.preview_colors_button = button("Алдын ала қолдану", lambda: self.use_editor_theme(False))
+        self.save_colors_button = button("Қолдану және сақтау", lambda: self.use_editor_theme(True), "primary")
+        self.restore_colors_button = button("Сақталғанын қайтару", self.restore_theme)
+        actions.addWidget(self.preview_colors_button)
+        actions.addWidget(self.save_colors_button)
+        actions.addStretch()
+        actions.addWidget(self.restore_colors_button)
+        tl.addLayout(actions)
+        self.palette_state = label("", "muted", True)
+        tl.addWidget(self.palette_state)
         layout.addWidget(top)
 
         colorsbox, cl = card("Қай бөліктің түсін өзгертеміз?")
@@ -1450,22 +1463,12 @@ class MainWindow(QMainWindow):
         preview_column.addWidget(label("АЛДЫН АЛА КӨРІНІС", "caption"))
         self.palette_preview = ThemePreview(self.theme)
         preview_column.addWidget(self.palette_preview)
-        hint = label("Таңдаған түстеріңіз осы шағын үлгіде бірден көрінеді. Негізгі терезеге қолдану үшін төмендегі батырманы басыңыз.", "muted", True)
-        hint.setMaximumWidth(320)
-        preview_column.addWidget(hint)
         preview_column.addStretch()
         color_row.addLayout(preview_column, 2)
         cl.addLayout(color_row)
-        self.palette_state = label("Сақталған түстер. Түсті карточканы басып таңдаңыз.", "muted", True)
-        cl.addWidget(self.palette_state)
         self.contrast_label = label("", "muted", True)
         cl.addWidget(self.contrast_label)
-        controls = QHBoxLayout()
-        controls.addWidget(button("Мәтінді анық ету", self.auto_contrast))
-        controls.addWidget(button("Алдын ала қолдану", lambda: self.use_editor_theme(False)))
-        self.save_colors_button = button("Қолдану және сақтау", lambda: self.use_editor_theme(True), "primary")
-        controls.addWidget(self.save_colors_button)
-        cl.addLayout(controls)
+        cl.addWidget(button("Мәтінді анық ету", self.auto_contrast), 0, Qt.AlignmentFlag.AlignLeft)
         self.advanced_colors_toggle = QCheckBox("Кодпен енгізу (қосымша, міндетті емес)")
         self.advanced_colors_toggle.toggled.connect(self.advanced_colors.setVisible)
         cl.addWidget(self.advanced_colors_toggle)
@@ -1477,21 +1480,31 @@ class MainWindow(QMainWindow):
         r = QHBoxLayout()
         r.addWidget(button("Тақырыпты JSON сақтау", self.export_theme))
         r.addWidget(button("JSON тақырып ашу", self.import_theme))
-        r.addWidget(button("Сақталғанын қайтару", self.restore_theme))
         sl.addLayout(r)
         sl.addWidget(label("«Қолдану және сақтау» басылғаннан кейін түстер келесі ашқанда да сақталады. «Сақталғанын қайтару» сақталмаған өзгерістерді алып тастайды.", "muted", True))
         layout.addWidget(storage)
+        layout.addWidget(language_box)
         layout.addStretch()
-        self.preset_combo.currentIndexChanged.connect(lambda _: self.fill_theme_editor(default_theme(self.preset_combo.currentData())))
+        self.preset_combo.currentIndexChanged.connect(self._select_design_preset)
         self.font_spin.valueChanged.connect(self.update_contrast)
+        self.theme_name.textEdited.connect(self.update_contrast)
         self._add_page(content)
         self.fill_theme_editor(self.theme)
         self.palette_state.setText("Сақталған түстер. Түсті карточканы басып таңдаңыз.")
+
+    def _select_design_preset(self, index):
+        if index >= 0:
+            theme = default_theme(self.preset_combo.itemData(index))
+            theme["font_size"] = self.font_spin.value()
+            self.fill_theme_editor(theme)
 
     def update_color_swatch(self, key, value):
         color = QColor(value)
         if len(value) == 7 and color.isValid():
             self.color_buttons[key].set_color(value)
+        name = self.theme_name.text()
+        if name in PRESETS and value.upper() != PRESETS[name][key]:
+            self.theme_name.setText("Менің түстерім")
         self.update_contrast()
 
     def update_contrast(self, *args):
@@ -1500,6 +1513,11 @@ class MainWindow(QMainWindow):
         try:
             theme = self.editor_theme()
             c = theme["colors"]
+            index = self.preset_combo.findData(theme["name"]) if PRESETS.get(theme["name"]) == c else -1
+            with QSignalBlocker(self.preset_combo):
+                self.preset_combo.setCurrentIndex(index)
+            self.preview_colors_button.setEnabled(True)
+            self.save_colors_button.setEnabled(True)
             card_ratio = contrast(c["text"], c["card"])
             bg_ratio = contrast(c["text"], c["background"])
             muted_ratio = contrast(c["muted"], c["card"])
@@ -1514,7 +1532,13 @@ class MainWindow(QMainWindow):
             if hasattr(self, "palette_state"):
                 self.palette_state.setText("Алдын ала көрініс. Өзгерістерді сақтау үшін «Қолдану және сақтау» басыңыз.")
         except (ValueError, TypeError):
-            self.contrast_label.setText("Қосымша код өрісіндегі мән жарамсыз. Оны түзетіңіз немесе түсті карточкадан қайта таңдаңыз.")
+            with QSignalBlocker(self.preset_combo):
+                self.preset_combo.setCurrentIndex(-1)
+            self.preview_colors_button.setEnabled(False)
+            self.save_colors_button.setEnabled(False)
+            message = "Қосымша код өрісіндегі мән жарамсыз. Оны түзетіңіз немесе түсті карточкадан қайта таңдаңыз."
+            self.contrast_label.setText(message)
+            self.palette_state.setText(message)
 
     def choose_color(self, key):
         current = self.color_edits[key].text()
@@ -1525,10 +1549,7 @@ class MainWindow(QMainWindow):
         try:
             if dialog.exec() == QDialog.DialogCode.Accepted:
                 value = dialog.selected_color()
-                if value != current and self.theme_name.text() in PRESETS:
-                    self.theme_name.setText("Менің түстерім")
                 self.color_edits[key].setText(value)
-                self.update_color_swatch(key, value)
                 recent = clean_recent([value] + clean_recent(self.db.get_setting("recent_colors", [])))
                 self.db.set_setting("recent_colors", recent)
         finally:
@@ -1545,14 +1566,13 @@ class MainWindow(QMainWindow):
 
     def fill_theme_editor(self, theme):
         theme = validate_theme(theme)
-        self.preset_combo.blockSignals(True)
-        self.preset_combo.setCurrentIndex(self.preset_combo.findData(theme["name"]))
-        self.preset_combo.blockSignals(False)
         self.theme_name.setText(theme["name"])
-        self.font_spin.setValue(theme["font_size"])
+        with QSignalBlocker(self.font_spin):
+            self.font_spin.setValue(theme["font_size"])
         for key, value in theme["colors"].items():
-            self.color_edits[key].setText(value)
-            self.update_color_swatch(key, value)
+            with QSignalBlocker(self.color_edits[key]):
+                self.color_edits[key].setText(value)
+            self.color_buttons[key].set_color(value)
         self.update_contrast()
 
     def auto_contrast(self):
@@ -1592,7 +1612,7 @@ class MainWindow(QMainWindow):
             app.setStyleSheet(sheet)
         c = self.theme["colors"]
         if hasattr(self, "theme_chip"):
-            self.theme_chip.setText(self.theme["name"])
+            self.theme_chip.setToolTip(tr(self.theme["name"]))
         if persist:
             self.db.set_setting("theme", self.theme)
         for key, col in [

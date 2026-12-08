@@ -56,7 +56,6 @@ class InventoryHandler(BaseHTTPRequestHandler):
     def route(self, token, data):
         method = self.command
         accounts = self.server.accounts
-        store = AuthenticatedDatabase(self.server.store, accounts, token)
         parts = self.path[1:].split("/")
         if len(parts) not in (1, 2) or parts[0] not in ("assets", "users"):
             raise RequestError(404, "not_found")
@@ -75,18 +74,23 @@ class InventoryHandler(BaseHTTPRequestHandler):
             if not user:
                 raise RequestError(404, "user_not_found")
             return 200, {"id": user["id"], "is_admin": bool(user["is_admin"])}
+        if method == "GET":
+            # Signed-in clients can read the limited catalog projection.
+            accounts.require(token)
+            if item_id is None:
+                return 200, {"items": [asset_view(row) for row in self.server.store.list_assets()]}
+            row = self.server.store.get_asset(item_id)
+            if row is None:
+                raise RequestError(404, "asset_not_found")
+            return 200, asset_view(row)
+        store = AuthenticatedDatabase(self.server.store, accounts, token)
         if item_id is None:
-            if method == "GET":
-                return 200, {"items": [asset_view(row) for row in store.list_assets()]}
             if method == "POST":
                 item_id = store.add_asset(data)
                 return 201, asset_view(store.get_asset(item_id))
         else:
-            row = store.get_asset(item_id)
-            if row is None:
+            if store.get_asset(item_id) is None:
                 raise RequestError(404, "asset_not_found")
-            if method == "GET":
-                return 200, asset_view(row)
             if method == "PUT":
                 replacement = validate_asset(data)
                 store.update_asset(item_id, replacement)

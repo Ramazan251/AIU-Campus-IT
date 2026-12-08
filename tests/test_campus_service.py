@@ -50,13 +50,43 @@ class CampusTests(unittest.TestCase):
     def test_room_ticket_blocks_computers(self):
         self.ticket(asset_id=None,location="301-аудитория");self.assertEqual(self.room()["ready"],0)
     def test_ticket_resolution_restores_readiness(self):
-        tid=self.ticket();self.c.update_ticket(tid,status="Аяқталды",resolution="Қосылым түзетілді")
+        tid=self.ticket();self.c.update_ticket(tid,status="Аяқталды",resolution="Қосылым түзетілді",assignee="Маман")
         self.assertEqual(self.room()["ready"],1)
     def test_ticket_closed_does_not_fix_bad_condition(self):
-        self.db.update_asset(self.aid,asset(condition_score=30));tid=self.ticket();self.c.update_ticket(tid,status="Аяқталды",resolution="Тексерілді")
+        self.db.update_asset(self.aid,asset(condition_score=30));tid=self.ticket();self.c.update_ticket(tid,status="Аяқталды",resolution="Тексерілді",assignee="Маман")
         self.assertEqual(self.room()["ready"],0)
     def test_ticket_requires_resolution(self):
-        with self.assertRaises(ValueError):self.c.update_ticket(self.ticket(),status="Аяқталды")
+        with self.assertRaises(ValueError):self.c.update_ticket(self.ticket(),status="Аяқталды",assignee="Маман")
+
+    def test_reference_search_is_exact_and_respects_existing_filters(self):
+        target = self.ticket()
+        reference = f"IT-{target:04d}"
+        self.ticket(title=reference)
+        self.assertEqual([r["id"] for r in self.c.tickets(f"  {reference.lower()}  ")], [target])
+        self.assertEqual(self.c.tickets(reference, status="Аяқталды"), [])
+        self.assertEqual(self.c.tickets(reference, asset_id=self.aid + 1), [])
+        self.assertEqual(self.c.tickets("IT-9999"), [])
+
+    def test_finishing_requires_the_actual_assignee_and_keeps_an_existing_assignment(self):
+        ticket = self.ticket()
+        updates = dict(status="Аяқталды", resolution="Кабель ауыстырылды", actor="Әкімші")
+        for assignee in (None, "", "   "):
+            with self.subTest(assignee=assignee), self.assertRaisesRegex(ValueError, "маманның аты-жөнін"):
+                self.c.update_ticket(ticket, assignee=assignee, **updates)
+        self.assertEqual(self.c.ticket(ticket)["status"], "Жаңа")
+        self.assertEqual(len(self.c.ticket_events(ticket)), 1)
+        self.c.claim_ticket(ticket, "Жөндеген маман")
+        self.c.update_ticket(ticket, **updates)
+        act = self.c.repair_act(ticket)
+        self.assertEqual((act["assignee"], act["closed_by"]), ("Жөндеген маман", "Әкімші"))
+        with self.assertRaisesRegex(ValueError, "маманның аты-жөнін"):
+            self.c.update_ticket(ticket, assignee=" ", **updates)
+
+    def test_old_completed_ticket_with_no_assignee_can_still_open_its_act(self):
+        ticket = self.ticket()
+        with self.db._transaction() as conn:
+            conn.execute("UPDATE service_tickets SET status='Аяқталды',resolution='Жөнделді' WHERE id=?", (ticket,))
+        self.assertEqual(self.c.repair_act(ticket)["assignee"], "")
     def test_in_progress_requires_assignee(self):
         with self.assertRaises(ValueError):self.c.update_ticket(self.ticket(),status="Орындалуда")
     def test_ticket_history(self):
@@ -142,7 +172,7 @@ class CampusTests(unittest.TestCase):
         self.c.sync_rooms();rows=self.c.readiness();new=next(r for r in rows if r["name"]=="402-аудитория")
         self.assertEqual(new["ready"],0);self.assertEqual(new["tickets"],1)
     def test_update_and_reopen_history(self):
-        tid=self.ticket();self.c.update_ticket(tid,status="Аяқталды",resolution="Бітті")
+        tid=self.ticket();self.c.update_ticket(tid,status="Аяқталды",resolution="Бітті",assignee="Маман")
         self.c.update_ticket(tid,status="Қаралуда",resolution="Қате қайта шықты")
         self.assertEqual(len(self.c.ticket_events(tid)),3)
 

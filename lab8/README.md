@@ -15,6 +15,6 @@ python -m pytest -v --junitxml=lab8-results.xml lab8/tests
 
 ## Жүктеме және CI
 
-[Locust сценарийі](benchmark/README.md) жобаның мобильді QR серверін бөлек процесте көтеріп, төрт деңгейде оқиды. [GitHub Actions](https://github.com/Ramazan251/AIU-Campus-IT/actions/workflows/lab8.yml) push және pull request оқиғаларында жаңа тесттермен бірге жобаның ЖИ және кампус қызметтерінің тесттерін іске қосады. JUnit нәтижесі workflow артефактына жазылады.
+[Locust сценарийі](benchmark/README.md) мобильді QR серверін бөлек процесте көтеріп, төрт жүктеме деңгейінде тексереді. Әр push және pull request кезінде Linux-та API, ЖИ, клиенттің өз өтініміне қол жеткізуі, акт деректері және PostgreSQL-ге көшіру тексеріледі. Windows-та клиент пен әкімші кабинеттері, өтінім тарихының тілі және A4 актіні шығару тексеріледі. Екі тексерістің JUnit нәтижелерін тиісті іске қосудың **Artifacts** бөлімінен жүктеуге болады. [GitHub Actions нәтижелері](https://github.com/Ramazan251/AIU-Campus-IT/actions/workflows/lab8.yml)
 
 Осы есептегі нақты деректер [results](results/) бумасында берілген.

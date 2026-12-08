@@ -4,12 +4,13 @@ from datetime import date
 from PySide6.QtCore import Qt, QDate
 from PySide6.QtWidgets import (QDialog,QVBoxLayout,QHBoxLayout,QFormLayout,QLineEdit,QPlainTextEdit,
                               QComboBox,QCheckBox,QSpinBox,QDoubleSpinBox,QDateEdit,QDialogButtonBox,QLabel,
-                              QWidget,QScrollArea,QFrame,QApplication)
-from .widgets import label
-from .i18n import tr, watch_language
+                              QWidget,QScrollArea,QFrame,QApplication,QTabWidget)
+from .widgets import button, label
+from .ticket_history import event_text
+from .i18n import local_time, tr, watch_language
 from .i18n_buttons import DialogActionButtons
 from .i18n_choices import editable_choice_value, set_translated_choices
-from .campus_service import TICKET_STATUSES, PRIORITIES
+from .campus_service import CLOSING_ASSIGNEE_REQUIRED, TICKET_STATUSES, PRIORITIES
 
 
 class FormDialog(QDialog):
@@ -27,6 +28,7 @@ class FormDialog(QDialog):
         self.form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
         body_layout.addLayout(self.form);body_layout.addStretch()
         scroll=QScrollArea();scroll.setWidgetResizable(True);scroll.setFrameShape(QFrame.Shape.NoFrame)
+        self.form_scroll = scroll
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         scroll.setMinimumHeight(180);scroll.setWidget(body);self.layout.addWidget(scroll,1)
         self.error_label=label("","error",True)
@@ -37,6 +39,7 @@ class FormDialog(QDialog):
         buttons.action_button.setObjectName("primary")
         buttons.accepted.connect(self.accept);buttons.rejected.connect(self.reject)
         self.layout.addWidget(buttons)
+        return buttons
 
     def text(self, name, value="", placeholder=""):
         w=QLineEdit(str(value or ""));w.setPlaceholderText(placeholder);self.form.addRow(name,w);return w
@@ -77,7 +80,90 @@ class TicketDialog(FormDialog):
             self.layout.addWidget(label("Өтінімді аяқтау жабдықтың техникалық күйін автоматты өзгертпейді. Қажет болса, паспортта жаңа өлшем енгізіңіз.","muted",True))
         else:
             self.actor=None
-        self.finish("Өзгерісті сақтау" if ticket else "Өтінім ашу")
+        buttons = self.finish("Өзгерісті сақтау" if ticket else "Өтінім ашу")
+        self.act_requested = False
+        if ticket:
+            self.act_button = buttons.addButton(tr("Сақтап, актіні ашу"), QDialogButtonBox.ButtonRole.ActionRole)
+            self.act_button.setObjectName("repairActButton")
+            watch_language(self.act_button, lambda: self.act_button.setText(tr("Сақтап, актіні ашу")))
+            self.act_button.clicked.connect(self._accept_for_act)
+            self.assignee_hint = label(CLOSING_ASSIGNEE_REQUIRED, "error", True)
+            self.layout.insertWidget(self.layout.indexOf(buttons), self.assignee_hint)
+
+            def update_completion_actions():
+                completed = self.status.currentData() == "Аяқталды"
+                needs_assignee = completed and not self.assignee.text().strip()
+                self.assignee_hint.setVisible(needs_assignee)
+                buttons.action_button.setEnabled(not needs_assignee)
+                self.act_button.setVisible(completed)
+                self.act_button.setEnabled(not needs_assignee)
+
+            self.status.currentIndexChanged.connect(update_completion_actions)
+            self.assignee.textChanged.connect(update_completion_actions)
+            update_completion_actions()
+
+    def _accept_for_act(self):
+        self.act_requested = True
+        self.accept()
+
+    def add_activity(self, load_events, send_reply=None):
+        tabs = QTabWidget()
+        self.layout.removeWidget(self.form_scroll)
+        tabs.addTab(self.form_scroll, "Өтінім туралы")
+        thread = QWidget()
+        layout = QVBoxLayout(thread)
+        history = QPlainTextEdit()
+        history.setObjectName("ticketHistory")
+        history.setReadOnly(True)
+        history.setAccessibleName("Өтінім тарихы")
+        layout.addWidget(history, 1)
+
+        events = []
+
+        def render():
+            history.setPlainText("\n\n".join(
+                f"{local_time(event['happened_at'])} · {event['actor']}\n{event_text(event, tr)}"
+                for event in events
+            ))
+
+        def refresh():
+            nonlocal events
+            try:
+                events = load_events()
+            except ValueError as exc:
+                events = []
+                history.clear()
+                self.error_label.setText(tr(str(exc)))
+                return
+            render()
+
+        self.reply = None
+        if send_reply is not None:
+            self.reply = QPlainTextEdit()
+            self.reply.setObjectName("clientReply")
+            self.reply.setPlaceholderText("Клиентке жауап")
+            self.reply.setMaximumHeight(90)
+            layout.addWidget(self.reply)
+
+            def send():
+                try:
+                    send_reply(self.reply.toPlainText())
+                except ValueError as exc:
+                    self.error_label.setText(tr(str(exc)))
+                    return
+                self.reply.clear()
+                self.error_label.clear()
+                refresh()
+
+            send_button = button("Жауапты жіберу", send, "primary")
+            send_button.setEnabled(False)
+            self.reply.textChanged.connect(lambda: send_button.setEnabled(bool(self.reply.toPlainText().strip())))
+            layout.addWidget(send_button, 0, Qt.AlignmentFlag.AlignRight)
+        refresh()
+        watch_language(history, render)
+        tabs.addTab(thread, "Хат алмасу және тарих")
+        tabs.currentChanged.connect(lambda index: refresh() if index == 1 else None)
+        self.layout.insertWidget(1, tabs, 1)
 
     def values(self):
         return {"asset_id":self.asset.currentData(),"title":self.title_edit.text(),"description":self.description.toPlainText(),

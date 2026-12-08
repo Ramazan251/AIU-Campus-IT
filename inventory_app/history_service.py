@@ -23,27 +23,26 @@ class HistoryService:
                 attachment_name TEXT NOT NULL, status TEXT NOT NULL, details TEXT NOT NULL DEFAULT '')''')
 
     def save_analysis(self, token, kind, title, inputs, results) -> int:
-        user = self.accounts.require(token)
+        self.accounts.require(token, admin=True)
         if kind not in ('ЖИ','TOPSIS'): raise AccountError("Талдау түрі жарамсыз.")
         input_json = json.dumps(inputs,ensure_ascii=False,sort_keys=True,allow_nan=False)
         result_json = json.dumps(results,ensure_ascii=False,allow_nan=False)
         if len(input_json)+len(result_json)>20_000_000: raise AccountError("Талдау мұрағаты тым үлкен.")
         digest = hashlib.sha256(input_json.encode('utf-8')).hexdigest()
         with self.db._transaction() as conn:
-            self.accounts.require(token)
+            user = self.accounts.require(token, admin=True)
             return conn.execute('''INSERT INTO analysis_history(user_id,happened_at,kind,title,input_json,result_json,input_sha256)
                 VALUES (?,?,?,?,?,?,?)''',(user['id'],stamp(self.accounts.clock()),kind,str(title)[:250],input_json,result_json,digest)).lastrowid
 
     def record_email(self, token, recipient, subject, attachment_name, status, details=''):
-        user = self.accounts.require(token)
         with self.db._transaction() as conn:
-            self.accounts.require(token)
+            user = self.accounts.require(token, admin=True)
             conn.execute('''INSERT INTO email_history(user_id,happened_at,recipient,subject,attachment_name,status,details)
                 VALUES (?,?,?,?,?,?,?)''',(user['id'],stamp(self.accounts.clock()),recipient,subject,attachment_name,status,details))
 
     def analysis(self, token, ident):
-        user = self.accounts.require(token)
         with self.db._lock:
+            user = self.accounts.require(token)
             row = self.db._conn.execute('SELECT * FROM analysis_history WHERE id=?',(ident,)).fetchone()
         if not row or (row['user_id'] != user['id'] and not user['is_admin']):
             raise AccountError("Бұл талдау табылмады немесе қолжетімді емес.")
@@ -67,7 +66,7 @@ class HistoryService:
         if start and end and start>end: raise AccountError("Басталу күні аяқталу күнінен кеш болмауы керек.")
 
     def search(self, token, query='', kind='', start='', end='', limit=300, *, action=''):
-        user = self.accounts.require(token)
+        self.accounts.require(token)
         self._dates(start,end)
         if kind not in ('', 'Жабдық', 'ЖИ', 'TOPSIS', 'Пошта', 'Аккаунт'):
             raise AccountError("Тарих түрі жарамсыз.")
@@ -75,7 +74,7 @@ class HistoryService:
         query = str(query).strip().casefold()
         rows = []
         with self.db._lock:
-            self.accounts.require(token)
+            user = self.accounts.require(token)
             who_sql, params = ('',()) if user['is_admin'] else (' WHERE h.user_id=?',(user['id'],))
             for r in self.db._conn.execute('''SELECT h.*,u.full_name FROM analysis_history h
                 JOIN app_users u ON u.id=h.user_id'''+who_sql,params):
@@ -88,10 +87,10 @@ class HistoryService:
             events = self.db._conn.execute('SELECT * FROM account_events'+('' if user['is_admin'] else ' WHERE user_id=?'),() if user['is_admin'] else (user['id'],))
             for r in events:
                 rows.append(dict(time=r['happened_at'],kind='Аккаунт',action=r['action'],actor=r['actor'],details=r['details'],ref=f"account:{r['id']}"))
-            # Inventory audit is intentionally shared by approved staff.
-            for r in self.db._conn.execute('SELECT * FROM audit'):
-                rows.append(dict(time=r['created_at'],kind='Жабдық',action=r['action'],actor='',
-                    details=f"{r['inventory_no']} {r['asset_name']} {r['details']}",ref=f"asset:{r['id']}"))
+            if user['is_admin']:
+                for r in self.db._conn.execute('SELECT * FROM audit'):
+                    rows.append(dict(time=r['created_at'],kind='Жабдық',action=r['action'],actor='',
+                        details=f"{r['inventory_no']} {r['asset_name']} {r['details']}",ref=f"asset:{r['id']}"))
         result=[]
         for r in rows:
             day=r['time'][:10]
@@ -109,7 +108,7 @@ class HistoryService:
 
     def export_csv(self, token, path, rows):
         """Export the displayed history; check permissions again before writing."""
-        self.accounts.require(token)
+        self.accounts.require(token, admin=True)
         def safe(value):
             value = str(value)
             if value.lstrip().startswith(('=', '+', '-', '@')):
@@ -119,5 +118,5 @@ class HistoryService:
             writer = csv.writer(out, delimiter=';')
             writer.writerow(['Уақыт UTC', 'Түр', 'Әрекет', 'Пайдаланушы', 'Түсіндірме'])
             for row in rows:
-                self.accounts.require(token)
+                self.accounts.require(token, admin=True)
                 writer.writerow([safe(row[k]) for k in ('time','kind','action','actor','details')])

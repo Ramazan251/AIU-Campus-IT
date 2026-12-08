@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from uuid import uuid4
 
-from .campus_service import CampusService, clean, ensure_mobile_ticket_schema
+from .campus_service import CampusService, clean, ensure_ticket_schema
 
 
 class MobileReportStore:
@@ -13,7 +13,7 @@ class MobileReportStore:
 
     def prepare(self):
         with self.db._transaction() as conn:
-            ensure_mobile_ticket_schema(conn, self.db.backend)
+            ensure_ticket_schema(conn, self.db.backend)
 
     def get_public_asset(self, asset_id):
         with self.db._lock:

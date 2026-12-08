@@ -199,8 +199,8 @@ class AccountTests(unittest.TestCase):
         self.assertEqual(old,self.db.list_assets());self.assertEqual(self.db.get_setting('theme'),{'test':'retained'})
     def test_staff_cannot_export_full_database(self):
         u=self.register_staff();self.auth.activate(self.token,u['id'],True);t=self.auth.login(u['email'],PASSWORD)
-        guarded=AuthenticatedDatabase(self.db,self.auth,t)
-        with self.assertRaises(AccountError):guarded.backup('unexpected.db')
+        with self.assertRaises(AccountError):
+            AuthenticatedDatabase(self.db,self.auth,t).backup('unexpected.db')
 
 
 class MailTests(unittest.TestCase):
@@ -318,6 +318,29 @@ class HistoryTests(unittest.TestCase):
         t=self.auth.login(u['email'],PASSWORD)
         with self.assertRaises(AccountError):self.history.analysis(t,ident)
         self.assertEqual(self.history.search(t,kind='ЖИ'),[])
+    def test_inventory_audit_is_visible_only_to_admin(self):
+        asset = self.db.list_assets()[0]
+        self.db.delete_asset(asset['id'])
+        client = self.auth.register('Client user', 'client@example.kz', PASSWORD, PASSWORD)
+        self.auth.activate(self.token, client['id'], True)
+        client_token = self.auth.login(client['email'], PASSWORD)
+        self.assertTrue(self.history.search(self.token, kind='Жабдық'))
+        self.assertEqual(self.history.search(client_token, kind='Жабдық'), [])
+
+    def test_client_cannot_create_admin_history_or_export_it(self):
+        client = self.auth.register('Client user', 'client@example.kz', PASSWORD, PASSWORD)
+        self.auth.activate(self.token, client['id'], True)
+        token = self.auth.login(client['email'], PASSWORD)
+        with self.assertRaises(AccountError):
+            self.history.save_analysis(token, 'ЖИ', 'Test', {}, [])
+        with self.assertRaises(AccountError):
+            self.history.record_email(token, 'to@example.kz', 'Test', 'report.pdf', 'Test')
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'history.csv'
+            with self.assertRaises(AccountError):
+                self.history.export_csv(token, path, [])
+            self.assertFalse(path.exists())
+
     def test_logout_blocks_history(self):
         self.auth.logout(self.token)
         with self.assertRaises(SessionError):self.history.search(self.token)

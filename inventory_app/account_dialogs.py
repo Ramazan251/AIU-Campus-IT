@@ -163,7 +163,7 @@ class AuthDialog(AsyncDialog):
         layout.addWidget(self.tabs, 1)
 
         login, login_layout, _ = self._form_page(
-            "Қош келдіңіз", "Оқу жобасына электрондық поштаңызбен кіріңіз.")
+            "Қош келдіңіз", "Аккаунтыңызбен кіргенде клиент немесе әкімші кабинеті ашылады.")
         form = self._form_layout()
         self.login_email = field(form, "Электрондық пошта", "name@example.kz")
         self.login_password = password_field(form, "Құпиясөз", icon_color)
@@ -291,8 +291,8 @@ class AuthDialog(AsyncDialog):
                 edit.visibility_toggle.setChecked(False)
         if index == 1:
             self.register_intro.setText(
-                "Тіркелген соң әкімші аккаунтыңызды белсендіреді." if self.accounts.has_users()
-                else "Алғашқы аккаунтқа осы базаны басқару құқығы беріледі.")
+                "Тіркелген соң әкімші клиент аккаунтыңызды белсендіреді." if self.accounts.has_users()
+                else "Бұл базадағы алғашқы аккаунт әкімші болады.")
         for i, control in enumerate((self.login_button, self.register_button, self.reset_button)):
             control.setDefault(i == index)
         if index == 2 and not self.reset_email.text():
@@ -517,10 +517,10 @@ class SMTPDialog(AsyncDialog):
 
 class EmailReportDialog(AsyncDialog):
     def __init__(self,accounts,token,mailer,history,attachments,parent=None):
+        user=accounts.require(token,admin=True)
         super().__init__(parent)
         self.accounts,self.token,self.mailer,self.history=accounts,token,mailer,history
         self.attachments=attachments
-        user=accounts.require(token)
         self.setWindowTitle('Есепті поштаға жіберу');self.resize(640,520)
         layout=QVBoxLayout(self);layout.setContentsMargins(24,24,24,24)
         layout.addWidget(label('Есепті бөлісу','title'))
@@ -551,7 +551,7 @@ class EmailReportDialog(AsyncDialog):
         if self.sent:
             if QMessageBox.question(self,tr('Қайта жіберу'),tr('Осы есепті қайта жіберу керек пе?'),QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,QMessageBox.StandardButton.No)!=QMessageBox.StandardButton.Yes:return
         def send():
-            self.accounts.require(self.token)
+            self.accounts.require(self.token,admin=True)
             name=', '.join(a[0] for a in self.attachments)
             try:
                 message_id=self.mailer.send(recipient,subject,body,self.attachments)

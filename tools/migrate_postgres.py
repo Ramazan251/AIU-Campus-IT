@@ -38,8 +38,8 @@ SOURCE_COLUMNS = {
     'code_requests': ('id', 'email', 'purpose', 'created_at'),
     'account_events': ('id', 'happened_at', 'user_id', 'actor', 'action', 'details'),
     'campus_rooms': ('id', 'name', 'building', 'floor', 'kind', 'required_seats', 'contact', 'notes'),
-    'service_tickets': ('id', 'asset_id', 'asset_label', 'location', 'title', 'description', 'reporter', 'assignee', 'priority', 'status', 'blocks_use', 'resolution', 'created_at', 'updated_at', 'mobile_request_id', 'mobile_photo_path'),
-    'ticket_events': ('id', 'ticket_id', 'happened_at', 'actor', 'message'),
+    'service_tickets': ('id', 'asset_id', 'asset_label', 'location', 'title', 'description', 'reporter', 'assignee', 'priority', 'status', 'blocks_use', 'resolution', 'created_at', 'updated_at', 'reporter_user_id', 'mobile_request_id', 'mobile_photo_path', 'repair_act_snapshot'),
+    'ticket_events': ('id', 'ticket_id', 'happened_at', 'actor', 'message', 'event_data'),
     'asset_profiles': ('asset_id', 'photo_path', 'warranty_until', 'notes'),
     'asset_documents': ('id', 'asset_id', 'title', 'relative_path', 'added_at'),
     'health_observations': ('id', 'asset_id', 'recorded_on', 'condition_score', 'repairs_12m', 'downtime_hours', 'note', 'source'),
@@ -86,11 +86,18 @@ def inspect_sqlite(source: str | Path) -> SQLiteSnapshot:
             for table in TABLE_ORDER:
                 columns = {row[1] for row in conn.execute(f'PRAGMA table_info("{table}")')}
                 expected = SOURCE_COLUMNS[table]
-                if table == 'service_tickets' and columns == set(expected[:-2]):
-                    # Older snapshots predate mobile requests and photo attachments.
-                    names = ','.join(f'"{name}"' for name in expected[:-2]) + ",NULL,''"
-                elif columns == set(expected):
+                if columns == set(expected):
                     names = ','.join(f'"{name}"' for name in expected)
+                elif table == 'ticket_events' and columns == set(expected) - {'event_data'}:
+                    names = ','.join(f'"{name}"' if name != 'event_data' else 'NULL' for name in expected)
+                elif (table == 'service_tickets' and columns.issubset(expected)
+                      and set(expected) - columns - {'repair_act_snapshot'} in (
+                          set(), {'reporter_user_id'}, {'mobile_request_id', 'mobile_photo_path'},
+                          {'reporter_user_id', 'mobile_request_id', 'mobile_photo_path'},
+                      )):
+                    defaults = {'reporter_user_id': 'NULL', 'mobile_request_id': 'NULL',
+                                'mobile_photo_path': "''", 'repair_act_snapshot': 'NULL'}
+                    names = ','.join(f'"{name}"' if name in columns else defaults[name] for name in expected)
                 else:
                     raise MigrationError(f'{table}: бағандар нұсқасы сәйкес емес. Көшіру тоқтатылды.')
                 rows[table] = list(conn.execute(f'SELECT {names} FROM "{table}"'))

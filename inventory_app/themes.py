@@ -28,6 +28,11 @@ PRESETS = {
         "primary": "#235AC8", "text": "#192D43", "muted": "#52677A",
         "border": "#D7E1EA", "success": "#117764", "warning": "#955711", "danger": "#AA3F52",
     },
+    "Түнгі графит": {
+        "background": "#151D29", "card": "#202B39", "sidebar": "#111825",
+        "primary": "#85B5FF", "text": "#EDF2F8", "muted": "#A9B8CB",
+        "border": "#405065", "success": "#69CEAA", "warning": "#F8C978", "danger": "#FF99AA",
+    },
     "AIU · Университет": {
         "background": "#ECECF2",
         "card": "#F8F7F2",

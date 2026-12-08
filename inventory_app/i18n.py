@@ -3,7 +3,7 @@ from functools import lru_cache
 import re
 from string import Formatter
 
-from PySide6.QtCore import QEvent, QLibraryInfo, QLocale, QObject, QSettings, QSignalBlocker, QTranslator, Signal, Slot
+from PySide6.QtCore import QDateTime, QEvent, QLibraryInfo, QLocale, QObject, QSettings, QSignalBlocker, Qt, QTranslator, Signal, Slot
 from PySide6.QtWidgets import (
     QApplication, QAbstractButton, QComboBox, QGroupBox, QHeaderView, QLabel,
     QLineEdit, QMenu, QPlainTextEdit, QTabBar, QTableWidget, QTextEdit, QWidget,
@@ -14,12 +14,21 @@ LANGUAGES = {"kk": "Қазақша", "ru": "Русский", "en": "English"}
 SETTING = "interface/language"
 
 
+def local_time(value):
+    timestamp = QDateTime.fromString(value, Qt.DateFormat.ISODate)
+    return timestamp.toLocalTime().toString("yyyy-MM-dd HH:mm") if timestamp.isValid() else value
+
+
 @lru_cache(maxsize=2)
 def _catalog(code):
     from . import i18n_accounts, i18n_analysis, i18n_dialogs, i18n_inventory, i18n_main
+    from . import i18n_admin_features, i18n_client_features
+    from . import i18n_client_appearance, i18n_client_pages_design, i18n_repair_act
 
     messages, patterns = {}, {}
-    for catalog in (i18n_accounts, i18n_analysis, i18n_dialogs, i18n_inventory, i18n_main):
+    for catalog in (i18n_accounts, i18n_analysis, i18n_dialogs, i18n_inventory, i18n_main,
+                    i18n_admin_features, i18n_client_features, i18n_client_appearance,
+                    i18n_client_pages_design, i18n_repair_act):
         messages.update(getattr(catalog, code.upper()))
         templates = catalog.TEMPLATES if code == "ru" else catalog.EN_TEMPLATES
         for source, target in templates.items():

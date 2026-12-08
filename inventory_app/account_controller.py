@@ -4,6 +4,7 @@ import sqlite3
 import traceback
 from PySide6.QtCore import QObject, QTimer, Slot
 from .account_dialogs import AuthDialog
+from .client_window import ClientWindow
 from .secure_window import SecureMainWindow
 from .mobile_qr_dialog import MobileQrDialog
 from .themes import stylesheet, saved_theme
@@ -52,16 +53,20 @@ class AccountController(QObject):
         # Never keep the just-issued session active after a failed startup.
         before = set(self.app.topLevelWidgets())
         try:
-            self.window = SecureMainWindow(self.db, self.root, self.accounts, token, self.mailer)
-            self.window.mobile_qr = self.mobile_qr
-            if self.mobile_qr is not None:
-                self._latest_mobile_ticket = self._mobile_ticket_id()
+            user = self.accounts.require(token)
+            if user['is_admin']:
+                self.window = SecureMainWindow(self.db, self.root, self.accounts, token, self.mailer)
+                self.window.mobile_qr = self.mobile_qr
+                if self.mobile_qr is not None:
+                    self._latest_mobile_ticket = self._mobile_ticket_id()
+            else:
+                self.window = ClientWindow(self.db, self.root, self.accounts, token, self.mailer)
             self.window.sessionClosed.connect(self._closed)
             self.window.show()
         except Exception as exc:
             self.accounts.logout(token)
             for partial in set(self.app.topLevelWidgets()) - before:
-                if isinstance(partial, SecureMainWindow):
+                if isinstance(partial, (SecureMainWindow, ClientWindow)):
                     partial.hide()
                     partial.deleteLater()
             self.window = None
@@ -85,13 +90,13 @@ class AccountController(QObject):
 
     @Slot()
     def _refresh_mobile_tickets(self):
-        if not self.mobile_qr.resume_if_enabled() or self.window is None:
+        if not self.mobile_qr.resume_if_enabled() or not isinstance(self.window, SecureMainWindow):
             return
         try:
             modal = self.app.activeModalWidget()
             if self.window._expired or (modal is not None and not isinstance(modal, MobileQrDialog)):
                 return
-            self.accounts.require(self.window.token)
+            self.accounts.require(self.window.token, admin=True)
             latest = self._mobile_ticket_id()
             if latest != self._latest_mobile_ticket:
                 self.window.refresh_campus()

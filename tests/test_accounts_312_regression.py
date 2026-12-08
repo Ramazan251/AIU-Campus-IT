@@ -90,15 +90,24 @@ class SessionRegressionTests(unittest.TestCase):
         with self.proxy._transaction() as conn:
             cursor=conn.execute("INSERT INTO account_events(happened_at,action) VALUES('2026-11-12','test')")
             self.assertGreater(cursor.lastrowid,0);self.assertEqual(cursor.rowcount,1)
-    def test_staff_can_open_campus_but_cannot_create_full_backup(self):
-        self.campus.initialize()
-        staff=self.auth.register('Екінші студент','staff@example.kz',PASSWORD,PASSWORD,'IT')
-        self.auth.activate(self.token,staff['id'],True)
-        token=self.auth.login(staff['email'],PASSWORD)
-        proxy=AuthenticatedDatabase(self.db,self.auth,token)
-        campus=CampusService(proxy,self.root);campus.initialize()
-        self.assertTrue(campus.rooms())
-        with self.assertRaises(AccountError):proxy.backup(self.root/'forbidden.db')
+    def test_client_cannot_open_management_database(self):
+        client = self.auth.register('Екінші студент', 'staff@example.kz', PASSWORD, PASSWORD, 'IT')
+        self.auth.activate(self.token, client['id'], True)
+        client_token = self.auth.login(client['email'], PASSWORD)
+        with self.assertRaises(AccountError):
+            AuthenticatedDatabase(self.db, self.auth, client_token)
+
+    def test_admin_methods_and_cursors_recheck_role(self):
+        list_assets = self.proxy.list_assets
+        conn = self.proxy._conn
+        cursor = conn.execute("SELECT 1")
+        with self.db._transaction() as raw:
+            raw.execute("UPDATE app_users SET is_admin=0 WHERE id=?", (self.user['id'],))
+        for operation in (list_assets, cursor.fetchone, lambda: conn.execute("SELECT 1")):
+            with self.subTest(operation=operation), self.assertRaises(AccountError):
+                operation()
+        cursor.close()
+
     def test_reopened_database_preserves_account_profile_and_new_password(self):
         self.auth.update_profile(self.token,'Өзгерген есім','Кітапхана')
         self.auth.change_password(self.token,PASSWORD,NEW_PASSWORD,NEW_PASSWORD)

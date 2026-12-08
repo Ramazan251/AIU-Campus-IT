@@ -25,6 +25,7 @@ ICON_PATHS = {
     "ai": '<path d="m12 2 2.5 6.5L21 11l-6.5 2.5L12 20l-2.5-6.5L3 11l6.5-2.5Z"/><path d="m20 17 .8 2.2L23 20l-2.2.8L20 23l-.8-2.2L17 20l2.2-.8Z"/>',
     "chart": '<path d="M3 3v18h18M7 15l4-5 4 3 6-8"/>',
     "file": '<path d="M14 3H5v18h14V8l-5-5Zm0 0v6h5M8 13h8m-8 4h6"/>',
+    "print": '<path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7zM16 11h1"/>',
     "settings": '<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/>',
     "building": '<path d="M4 21V8l8-5 8 5v13M1 21h22M9 21v-6h6v6M8 10h1m6 0h1"/>',
     "ticket": '<path d="M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4Z"/><path d="M15 7v2m0 2v2m0 2v2"/>',
@@ -64,10 +65,10 @@ def motion_enabled():
     return app is not None and app.property("motion_enabled") is not False
 
 
-def action(text, callback, glyph="plus", primary=False):
+def action(text, callback, glyph="plus", primary=False, *, color="#326A91"):
     b = button(text, callback, "primary" if primary else "")
     b.setProperty("glyph", glyph)
-    b.setIcon(icon(glyph))
+    b.setIcon(icon(glyph, color))
     b.setIconSize(QSize(18, 18))
     b.setMinimumHeight(38)
     return b

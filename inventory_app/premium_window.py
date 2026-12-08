@@ -23,11 +23,12 @@ from PySide6.QtWidgets import (
 )
 from .main_window import MainWindow, money
 from .i18n import language_selector, tr, watch_language
+from .i18n_choices import set_translated_choices
 from .widgets import label,button,card,page,scroll_page,table,set_rows
 from .dashboard_widgets import AttentionList, DashboardDonut, DashboardGrid
 from .db import CATEGORIES, STATUSES
 from .themes import stylesheet,foreground,blend
-from .campus_service import CampusService,TICKET_STATUSES,trend_analysis
+from .campus_service import CampusService,TICKET_STATUSES,TicketConflict,trend_analysis
 from .premium_widgets import (icon,action,AnimatedNumber,SmoothProgress,Hero,TrendChart,
                               EquipmentArt,RoomMap,StatusBadgeDelegate,premium_css,motion_enabled)
 from .premium_dialogs import TicketDialog,RoomDialog,ObservationDialog,ProfileDialog
@@ -61,6 +62,7 @@ def record_label(text, role="", wrap=False):
 
 
 class PremiumMainWindow(MainWindow):
+    WORKSPACE_LABEL = "Жұмыс кеңістігі"
     ASSET_DETAIL_LABEL = "Цифрлық паспортты ашу"
     PAGE_NAMES=MainWindow.PAGE_NAMES+[
         "IT өтінімдері","Кампус картасы","Цифрлық паспорт","Күй динамикасы","Аудитория дайындығы"]
@@ -152,9 +154,9 @@ class PremiumMainWindow(MainWindow):
         self.nav_group = QButtonGroup(self)
         self.nav_group.setExclusive(True)
         groups = [
-            ("Жұмыс кеңістігі", [0, 1, 2, 8, 10]),
+            (self.WORKSPACE_LABEL, [0, 1, 2, 8, 10]),
             ("Кампус және талдау", [9, 12, 11, 3, 4]),
-            ("Басқару", [5, 14, 6, 7]),
+            ("Басқару", [5, 14, 7]),
         ]
         for heading, indices in groups:
             caption = label(heading, "navGroup")
@@ -168,6 +170,7 @@ class PremiumMainWindow(MainWindow):
         nav_scroll.setObjectName("navScroll")
         nav_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         nav.addWidget(nav_scroll, 1)
+        nav.addWidget(self._nav_button(6))
         nav.addWidget(language_selector(sidebar))
         outer.addWidget(sidebar)
 
@@ -514,8 +517,16 @@ class PremiumMainWindow(MainWindow):
     def _build_tickets(self):
         content,layout=page()
         tools=QHBoxLayout()
-        self.ticket_search=QLineEdit();self.ticket_search.setPlaceholderText("Өтінім, кабинет, жабдық немесе орындаушы…")
+        self.ticket_search=QLineEdit();self.ticket_search.setPlaceholderText("IT-0001, тақырып, бөлме, жабдық немесе орындаушы…")
         self.ticket_search.textChanged.connect(self.refresh_tickets);tools.addWidget(self.ticket_search,1)
+        self.ticket_queue = QComboBox()
+        self.ticket_queue.setAccessibleName("Өтінімдер кезегі")
+        set_translated_choices(self.ticket_queue, [
+            "Барлық өтінімдер", "Орындаушысы жоқ ашық өтінімдер",
+            "Басымдығы жоғары ашық өтінімдер", "Клиенттерден түскен өтінімдер",
+        ])
+        self.ticket_queue.currentIndexChanged.connect(self.refresh_tickets)
+        tools.addWidget(self.ticket_queue)
         tools.addWidget(action("Жаңа өтінім",self.new_ticket,"plus",True));layout.addLayout(tools)
         self.ticket_summary=label("","muted",True);layout.addWidget(self.ticket_summary)
         board=QHBoxLayout();board.setSpacing(12);self.ticket_columns={}
@@ -532,6 +543,13 @@ class PremiumMainWindow(MainWindow):
     def refresh_tickets(self,*args):
         if not hasattr(self,"ticket_columns"):return
         c=self.theme["colors"];tickets=self.campus.tickets(search=self.ticket_search.text())
+        queue = self.ticket_queue.currentData()
+        if queue == "Орындаушысы жоқ ашық өтінімдер":
+            tickets = [t for t in tickets if not t["assignee"] and t["status"] != "Аяқталды"]
+        elif queue == "Басымдығы жоғары ашық өтінімдер":
+            tickets = [t for t in tickets if t["priority"] in ("Жоғары", "Шұғыл") and t["status"] != "Аяқталды"]
+        elif queue == "Клиенттерден түскен өтінімдер":
+            tickets = [t for t in tickets if t["reporter_user_id"] is not None]
         self.ticket_summary.setText(f"{len(tickets)} өтінім · Аяқталған: {sum(t['status']=='Аяқталды' for t in tickets)} · Іздеу барлық бағанға қолданылады.")
         for status,(heading,vl) in self.ticket_columns.items():
             clear_layout(vl);rows=[t for t in tickets if t["status"]==status];heading.setText(tr(f"{status}  {len(rows)}"))
@@ -545,11 +563,31 @@ class PremiumMainWindow(MainWindow):
                 if t["asset_id"]:bl.addWidget(record_label(t["asset_label"],"caption",True))
                 bl.addWidget(record_label(tr("Орындаушы: {name}").format(name=t["assignee"] or tr("тағайындалмаған")),"caption",True))
                 if t["blocks_use"] and status!="Аяқталды":bl.addWidget(pill("Пайдалануды бұғаттайды",c["danger"],c["card"]))
-                bl.addWidget(action("Ашу",lambda checked=False,tid=t["id"]:self.edit_ticket(tid),"arrow"))
+                bl.addWidget(action("Ашу",lambda checked=False,tid=t["id"]:self.edit_ticket(tid),"arrow",color=c["primary"]))
+                if status == "Аяқталды":
+                    act_button = action("Орындалған жұмыс актісі", lambda checked=False, tid=t["id"]: self.open_repair_act(tid), "print", color=c["primary"])
+                    act_button.setObjectName("repairActButton")
+                    bl.addWidget(act_button)
+                if hasattr(self, "accounts") and not t["assignee"] and status != "Аяқталды":
+                    bl.addWidget(action("Өзіме тағайындау", lambda checked=False, tid=t["id"]: self.claim_ticket(tid), "check", color=c["primary"]))
                 vl.addWidget(box)
             if not rows:
                 vl.addWidget(label("Өтінім жоқ\n\nЖаңа мәселе тіркелгенде осы жерде көрінеді.","muted",True))
             vl.addStretch()
+
+    def claim_ticket(self, ticket_id):
+        try:
+            actor = self.accounts.require(self.token, admin=True)["full_name"]
+            self.campus.claim_ticket(ticket_id, actor)
+        except TicketConflict as exc:
+            self.refresh_campus()
+            self.notify(str(exc))
+            return
+        except ValueError as exc:
+            self.error(exc)
+            return
+        self.refresh_campus()
+        self.notify("Өтінім сізге тағайындалды.")
 
     def new_ticket(self,checked=False,asset_id=None):
         assets=[a for a in self.db.list_assets() if a["status"]!="Есептен шығарылған"]
@@ -560,10 +598,21 @@ class PremiumMainWindow(MainWindow):
                 self.notify(f"IT-{tid:04d} өтінімі сақталды.");return
             except (ValueError,OSError) as exc:dialog.error_label.setText(str(exc))
 
+    def open_repair_act(self, ticket_id):
+        from .repair_act import show_repair_act
+        try:
+            show_repair_act(self, ticket_id, self.campus.repair_act)
+        except (ValueError, OSError, RuntimeError) as exc:
+            self.error(exc)
+
     def edit_ticket(self,tid):
         ticket=self.campus.ticket(tid)
         if not ticket:return self.notify("Өтінім табылмады.")
         dialog=TicketDialog(self.db.list_assets(),ticket=ticket,parent=self)
+        signed_in = hasattr(self, "accounts")
+        if signed_in:
+            dialog.actor.setText(self.accounts.require(self.token, admin=True)["full_name"])
+            dialog.actor.setReadOnly(True)
         if ticket.get("mobile_photo_path"):
             from .mobile_qr_dialog import show_ticket_photo
             def open_photo():
@@ -574,15 +623,33 @@ class PremiumMainWindow(MainWindow):
                     show_ticket_photo(path, tid, dialog)
                 except (ValueError, OSError) as exc:
                     dialog.error_label.setText(str(exc))
-            dialog.layout.insertWidget(dialog.layout.count()-1, action("Тіркелген фотоны ашу", open_photo, "photo"))
-        history=QTextEdit();history.setReadOnly(True);history.setMaximumHeight(115)
-        history.setPlainText("\n\n".join(f"{e['happened_at'][:16]} · {e['actor']}\n{e['message']}" for e in self.campus.ticket_events(tid)))
-        dialog.layout.insertWidget(dialog.layout.count()-1,history)
+            dialog.layout.insertWidget(dialog.layout.count()-1, action("Тіркелген фотоны ашу", open_photo, "photo", color=self.theme["colors"]["primary"]))
+        def send_reply(message):
+            actor = self.accounts.require(self.token, admin=True)["full_name"]
+            self.campus.reply_to_client(tid, actor, message)
+            self.notify("Жауап клиентке жіберілді.")
+
+        can_reply = signed_in and ticket["reporter_user_id"] is not None and ticket["status"] != "Аяқталды"
+        dialog.add_activity(lambda: self.campus.ticket_events(tid), send_reply if can_reply else None)
         while dialog.exec()==QDialog.DialogCode.Accepted:
+            open_act = dialog.act_requested
+            dialog.act_requested = False
             try:
-                v=dialog.values();self.campus.update_ticket(tid,**{k:v[k] for k in ["status","assignee","priority","resolution","actor","blocks_use"]})
-                self.refresh_campus();self.notify("Өтінім күйі және тарихы сақталды.");return
-            except ValueError as exc:dialog.error_label.setText(str(exc))
+                v=dialog.values()
+                if signed_in:
+                    v["actor"] = self.accounts.require(self.token, admin=True)["full_name"]
+                draft = dialog.reply.toPlainText() if dialog.reply is not None else ""
+                self.campus.update_ticket(tid,expected=ticket,client_reply=draft,**{k:v[k] for k in ["status","assignee","priority","resolution","actor","blocks_use"]})
+            except TicketConflict as exc:
+                self.refresh_campus();self.notify(str(exc));return
+            except ValueError as exc:
+                dialog.error_label.setText(tr(str(exc)))
+                continue
+            self.refresh_campus()
+            self.notify("Өтінім күйі және тарихы сақталды.")
+            if open_act:
+                self.open_repair_act(tid)
+            return
 
     # ----- Map and readiness -----
     def _build_map(self):
@@ -639,8 +706,8 @@ class PremiumMainWindow(MainWindow):
                 bl.addWidget(progress);progress.go(r["percent"] or 0)
                 bl.addWidget(label(f"Дайын {r['ready']} / Қажетті {r['required_seats']}\nТіркелген компьютер: {r['computers']} · Ашық өтінім: {r['tickets']}","muted",True))
                 if r["room_blocked"]:bl.addWidget(pill("Бөлмені пайдалануға кедергі бар",c["danger"],c["card"]))
-                actions=QHBoxLayout();actions.addWidget(action("Бөлмені ашу",lambda checked=False,rid=r["id"]:self.go_room(rid),"arrow"))
-                actions.addWidget(action("Баптау",lambda checked=False,rid=r["id"]:self.edit_room(rid),"settings"));bl.addLayout(actions)
+                actions=QHBoxLayout();actions.addWidget(action("Бөлмені ашу",lambda checked=False,rid=r["id"]:self.go_room(rid),"arrow",color=c["primary"]))
+                actions.addWidget(action("Баптау",lambda checked=False,rid=r["id"]:self.edit_room(rid),"settings",color=c["primary"]));bl.addLayout(actions)
                 self.readiness_grid.addWidget(box,i//2,i%2)
             if not rows:self.readiness_grid.addWidget(label("Бөлме жоқ. Алдымен карта бөлімінде бөлме қосыңыз.","muted",True),0,0)
 
