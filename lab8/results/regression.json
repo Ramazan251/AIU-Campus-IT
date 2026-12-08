@@ -1,0 +1,14 @@
+{
+  "base_commit": "80adc87",
+  "input_name": [
+    "Lab monitor"
+  ],
+  "before": {
+    "stored_name": "['Lab monitor']",
+    "row_count": 1
+  },
+  "after": {
+    "message": "Жабдық атауы бір мәннен тұруы керек.",
+    "row_count": 0
+  }
+}

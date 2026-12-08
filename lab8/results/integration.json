@@ -1,0 +1,282 @@
+{
+  "http": [
+    {
+      "method": "GET",
+      "path": "/assets",
+      "role": "admin",
+      "expected": 200,
+      "actual": 200,
+      "body": {
+        "items": []
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/assets",
+      "role": "admin",
+      "expected": 201,
+      "actual": 201,
+      "body": {
+        "id": 1,
+        "inventory_no": "L8-001",
+        "name": "Lab monitor",
+        "location": "A-101"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/assets/1",
+      "role": "admin",
+      "expected": 200,
+      "actual": 200,
+      "body": {
+        "id": 1,
+        "inventory_no": "L8-001",
+        "name": "Lab monitor",
+        "location": "A-101"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/assets/1",
+      "role": "admin",
+      "expected": 200,
+      "actual": 200,
+      "body": {
+        "id": 1,
+        "inventory_no": "L8-001",
+        "name": "Lab monitor",
+        "location": "B-203"
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/assets/1",
+      "role": "admin",
+      "expected": 204,
+      "actual": 204,
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/assets/1",
+      "role": "admin",
+      "expected": 404,
+      "actual": 404,
+      "body": {
+        "error": "asset_not_found"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/assets",
+      "role": "admin",
+      "expected": 400,
+      "actual": 400,
+      "body": {
+        "error": "expected_object"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/assets",
+      "role": "admin",
+      "expected": 400,
+      "actual": 400,
+      "body": {
+        "error": "expected_object"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/assets",
+      "role": "admin",
+      "expected": 400,
+      "actual": 400,
+      "body": {
+        "error": "invalid_asset"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/assets",
+      "role": "admin",
+      "expected": 400,
+      "actual": 400,
+      "body": {
+        "error": "invalid_json"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/assets",
+      "role": "admin",
+      "expected": 400,
+      "actual": 400,
+      "body": {
+        "error": "empty_body"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/assets",
+      "role": "admin",
+      "expected": 201,
+      "actual": 201,
+      "body": {
+        "id": 2,
+        "inventory_no": "L8-COPY",
+        "name": "Lab monitor",
+        "location": "A-101"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/assets",
+      "role": "member",
+      "expected": 409,
+      "actual": 409,
+      "body": {
+        "error": "duplicate_asset"
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/assets/2",
+      "role": "admin",
+      "expected": 204,
+      "actual": 204,
+      "body": null
+    },
+    {
+      "method": "GET",
+      "path": "/users/999999",
+      "role": "admin",
+      "expected": 404,
+      "actual": 404,
+      "body": {
+        "error": "user_not_found"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/assets",
+      "role": "anonymous",
+      "expected": 401,
+      "actual": 401,
+      "body": {
+        "error": "login_required"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/users/1",
+      "role": "admin",
+      "expected": 200,
+      "actual": 200,
+      "body": {
+        "id": 1,
+        "is_admin": true
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/users/1",
+      "role": "member",
+      "expected": 403,
+      "actual": 403,
+      "body": {
+        "error": "admin_required"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/assets",
+      "role": "admin",
+      "expected": 400,
+      "actual": 400,
+      "body": {
+        "error": "invalid_asset"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/assets",
+      "role": "admin",
+      "expected": 400,
+      "actual": 400,
+      "body": {
+        "error": "invalid_asset"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/assets",
+      "role": "admin",
+      "expected": 400,
+      "actual": 400,
+      "body": {
+        "error": "invalid_asset"
+      }
+    }
+  ],
+  "security": [
+    {
+      "test": "malformed_json",
+      "actual": {
+        "error": "invalid_json"
+      },
+      "http": 400
+    },
+    {
+      "test": "no_session",
+      "http": 401
+    },
+    {
+      "test": "admin_only_users",
+      "admin": 200,
+      "member": 403
+    },
+    {
+      "test": "empty_password",
+      "actual": "Құпиясөз 12–128 таңбадан тұрсын. Бірнеше сөзден тұратын тіркес қолдануға болады."
+    },
+    {
+      "test": "common_password",
+      "actual": "Бұл құпиясөз тым кең таралған. Басқа құпиясөз таңдаңыз."
+    },
+    {
+      "test": "unknown_login",
+      "actual": "Пошта немесе құпиясөз дұрыс емес.",
+      "new_sessions": 0
+    },
+    {
+      "test": "log_and_error_redaction",
+      "actual": {
+        "error": "invalid_asset"
+      },
+      "access_sample": "method=POST status=400",
+      "account_event_count": 12
+    }
+  ],
+  "database": [
+    {
+      "test": "CRUD",
+      "number": "L8-001",
+      "before": "A-101",
+      "after": "B-203",
+      "after_delete": null,
+      "remaining": 0
+    },
+    {
+      "test": "rollback",
+      "original": "A-101",
+      "provisional": "B-203",
+      "reopened": "A-101",
+      "message": "NOT NULL constraint failed: assets.name",
+      "audit_entries": 1,
+      "integrity": "ok",
+      "fk_errors": 0
+    }
+  ]
+}

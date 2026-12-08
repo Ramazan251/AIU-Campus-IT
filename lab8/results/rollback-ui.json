@@ -1,0 +1,10 @@
+{
+  "id": 1,
+  "before": "301-кабинет",
+  "count": 1,
+  "within_transaction": "305-кабинет",
+  "exception": "NOT NULL constraint failed: assets.name",
+  "after_reopen": "301-кабинет",
+  "integrity_check": "ok",
+  "fk_issues": []
+}

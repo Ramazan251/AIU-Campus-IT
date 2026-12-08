@@ -165,6 +165,8 @@ def validate_asset(
     merged.update({key: value for key, value in data.items() if key in EDITABLE_FIELDS})
     result: dict[str, Any] = {}
     for field in REQUIRED_FIELDS:
+        if isinstance(merged.get(field), (list, dict, tuple, set)):
+            raise ValueError(f"{_LABELS[field]} бір мәннен тұруы керек.")
         value = (
             normalize_identifier(merged.get(field))
             if field in ("inventory_no", "serial_no")
