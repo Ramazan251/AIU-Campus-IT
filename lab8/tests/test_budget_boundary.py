@@ -12,5 +12,5 @@ def test_replacement_cost_equal_to_budget_is_affordable():
         "criticality": 3,
     }
     result = rank_assets([asset], [{"id": 1, "priority_score": 75}], budget=120_000)
-    assert len(result["selected"]) == 0
+    assert [row["inventory_no"] for row in result["selected"]] == ["LAB8-001"]
     assert result["remaining_budget"] == 0
