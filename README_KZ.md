@@ -1,5 +1,7 @@
 # AIU Campus IT 3.1.2 — тіркелу және түсіндірілетін ЖИ
 
+[Муса Рамазанның жоба есебі (PDF)](docs/AIU-Campus-IT-Report-KK.pdf) · [Бағдарлама экрандары](docs/report-screens/) · [Тексеру нәтижелері](lab8/results/)
+
 **PostgreSQL қосылды.** Осы компьютерде `OPEN_POSTGRESQL.bat` арқылы ашыңыз. Сервер `127.0.0.1`, база `aiu_campus`; нақты порт `config/database.json` ішінде. Басқа Windows компьютерде алдымен `SETUP_POSTGRESQL.bat` орындалады. Кестелерді SQL арқылы көру: `OPEN_POSTGRES_CONSOLE.bat`. Толық нұсқаулық: `POSTGRESQL_KZ.txt`; SQL құрылымы: `inventory_app/postgres_schema.sql`. Бұрынғы аккаунттар мен құпиясөздер сақталады.
 
 PostgreSQL таңдалса, бағдарлама сол серверге қосылады; қосылым қатесінде SQLite-ке автоматты ауыспайды. Бастапқы SQLite файлын жеке ашу: `python main.py --db data/inventory.db`. Фото мен құжаттар әлі де жобаның `data/media` бумасында сақталады.

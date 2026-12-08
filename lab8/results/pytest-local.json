@@ -1,10 +1,18 @@
 {
-  "tests": 23,
-  "passed": 23,
+  "source_commit": "893dcebcee714909c8e905139f439a11f7abaeaa",
+  "started_at": "2026-12-08T22:34:15.271318+05:00",
+  "scope": "lab8/tests",
+  "python": "3.11.9",
+  "pytest": "9.2.0",
+  "requests": "2.34.2",
+  "sqlite": "3.45.1",
+  "tests": 24,
+  "passed": 24,
   "failures": 0,
   "errors": 0,
   "skipped": 0,
-  "junit_seconds": 3.333,
+  "junit_seconds": 2.706,
+  "pytest_seconds": 2.73,
   "cases": [
     {
       "name": "test_replacement_cost_equal_to_budget_is_affordable",
@@ -14,42 +22,47 @@
     {
       "name": "test_http_crud_commits_to_project_database",
       "status": "passed",
-      "seconds": "1.429"
+      "seconds": "1.249"
     },
     {
       "name": "test_api_invalid_body[empty_object]",
       "status": "passed",
-      "seconds": "0.020"
+      "seconds": "0.008"
     },
     {
       "name": "test_api_invalid_body[array_body]",
       "status": "passed",
-      "seconds": "0.026"
+      "seconds": "0.008"
     },
     {
       "name": "test_api_invalid_body[missing_required]",
       "status": "passed",
-      "seconds": "0.006"
+      "seconds": "0.007"
     },
     {
       "name": "test_api_malformed_json",
       "status": "passed",
-      "seconds": "0.003"
+      "seconds": "0.005"
     },
     {
       "name": "test_api_zero_byte_body",
       "status": "passed",
-      "seconds": "0.004"
+      "seconds": "0.021"
     },
     {
-      "name": "test_second_user_cannot_duplicate_inventory_number",
+      "name": "test_admin_cannot_duplicate_inventory_number",
       "status": "passed",
-      "seconds": "0.014"
+      "seconds": "0.067"
+    },
+    {
+      "name": "test_client_can_read_catalog_but_cannot_change_assets",
+      "status": "passed",
+      "seconds": "0.051"
     },
     {
       "name": "test_api_unknown_user_id",
       "status": "passed",
-      "seconds": "0.016"
+      "seconds": "0.004"
     },
     {
       "name": "test_api_login_required",
@@ -59,7 +72,7 @@
     {
       "name": "test_api_admin_action_is_role_scoped",
       "status": "passed",
-      "seconds": "0.026"
+      "seconds": "0.020"
     },
     {
       "name": "test_registration_rejects_weak_password[empty]",
@@ -74,17 +87,17 @@
     {
       "name": "test_unknown_login_does_not_create_session",
       "status": "passed",
-      "seconds": "0.227"
+      "seconds": "0.190"
     },
     {
       "name": "test_error_and_log_omit_synthetic_marker",
       "status": "passed",
-      "seconds": "0.203"
+      "seconds": "0.188"
     },
     {
       "name": "test_sqlite_rollback_is_durable",
       "status": "passed",
-      "seconds": "0.027"
+      "seconds": "0.026"
     },
     {
       "name": "test_condition_boundaries[min]",
@@ -109,17 +122,17 @@
     {
       "name": "test_minimum_password_length_is_accepted",
       "status": "passed",
-      "seconds": "0.000"
+      "seconds": "0.001"
     },
     {
       "name": "test_structured_asset_name_is_rejected[list]",
       "status": "passed",
-      "seconds": "0.022"
+      "seconds": "0.004"
     },
     {
       "name": "test_structured_asset_name_is_rejected[object]",
       "status": "passed",
-      "seconds": "0.531"
+      "seconds": "0.524"
     }
   ]
 }

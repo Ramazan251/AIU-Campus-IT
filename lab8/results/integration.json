@@ -1,4 +1,6 @@
 {
+  "source_commit": "893dcebcee714909c8e905139f439a11f7abaeaa",
+  "started_at": "2026-12-08T22:34:15.271318+05:00",
   "http": [
     {
       "method": "GET",
@@ -133,7 +135,7 @@
     {
       "method": "POST",
       "path": "/assets",
-      "role": "member",
+      "role": "admin",
       "expected": 409,
       "actual": 409,
       "body": {
@@ -143,6 +145,87 @@
     {
       "method": "DELETE",
       "path": "/assets/2",
+      "role": "admin",
+      "expected": 204,
+      "actual": 204,
+      "body": null
+    },
+    {
+      "method": "POST",
+      "path": "/assets",
+      "role": "admin",
+      "expected": 201,
+      "actual": 201,
+      "body": {
+        "id": 3,
+        "inventory_no": "L8-ROLES",
+        "name": "Lab monitor",
+        "location": "A-101"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/assets/3",
+      "role": "member",
+      "expected": 200,
+      "actual": 200,
+      "body": {
+        "id": 3,
+        "inventory_no": "L8-ROLES",
+        "name": "Lab monitor",
+        "location": "A-101"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/assets",
+      "role": "member",
+      "expected": 403,
+      "actual": 403,
+      "body": {
+        "error": "admin_required"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/assets/3",
+      "role": "member",
+      "expected": 403,
+      "actual": 403,
+      "body": {
+        "error": "admin_required"
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/assets/3",
+      "role": "member",
+      "expected": 403,
+      "actual": 403,
+      "body": {
+        "error": "admin_required"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/assets",
+      "role": "member",
+      "expected": 200,
+      "actual": 200,
+      "body": {
+        "items": [
+          {
+            "id": 3,
+            "inventory_no": "L8-ROLES",
+            "name": "Lab monitor",
+            "location": "A-101"
+          }
+        ]
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/assets/3",
       "role": "admin",
       "expected": 204,
       "actual": 204,
@@ -256,7 +339,7 @@
         "error": "invalid_asset"
       },
       "access_sample": "method=POST status=400",
-      "account_event_count": 12
+      "account_event_count": 14
     }
   ],
   "database": [

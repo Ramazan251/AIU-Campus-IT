@@ -116,5 +116,52 @@
         "reason": "Optional sklearn training dependencies are not installed"
       }
     ]
+  },
+  {
+    "stage": "client-and-repair-acts",
+    "id": 48117573340,
+    "url": "https://github.com/Ramazan251/AIU-Campus-IT/actions/runs/48117573340",
+    "head": "893dcebcee714909c8e905139f439a11f7abaeaa",
+    "branch": "main",
+    "event": "push",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "name": "Windows client, ticket history and A4 act",
+        "url": "https://github.com/Ramazan251/AIU-Campus-IT/actions/runs/48117573340/job/147659036805",
+        "runner": "windows-latest",
+        "python": "3.11.9",
+        "pytest": "9.2.0",
+        "conclusion": "success",
+        "collected_items": 13,
+        "passed": 12,
+        "skipped": 1,
+        "failed": 0,
+        "errors": 0,
+        "passed_subtests": 3,
+        "pytest_seconds": 16.89,
+        "skipped_case": "tests/test_ticket_event_history.py::TicketEventHistoryTests::test_postgresql_portable_round_trip_and_upgrade",
+        "artifact": "desktop-pytest-results",
+        "artifact_id": 16192917506
+      },
+      {
+        "name": "API, client access and repair records",
+        "url": "https://github.com/Ramazan251/AIU-Campus-IT/actions/runs/48117573340/job/147659037352",
+        "runner": "ubuntu-latest",
+        "python": "3.11.18",
+        "pytest": "9.2.0",
+        "conclusion": "success",
+        "collected_items": 127,
+        "passed": 126,
+        "skipped": 1,
+        "failed": 0,
+        "errors": 0,
+        "passed_subtests": 52,
+        "pytest_seconds": 15.54,
+        "skipped_case": "tests/test_ai_decision.py::LearnedInferenceTests::test_json_inference_matches_sklearn_on_all_750_holdout_rows",
+        "artifact": "lab8-pytest-results",
+        "artifact_id": 16193202637
+      }
+    ]
   }
 ]

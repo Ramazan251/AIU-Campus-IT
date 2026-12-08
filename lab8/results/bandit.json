@@ -1,6 +1,6 @@
 {
   "errors": [],
-  "generated_at": "2026-12-08T08:09:00Z",
+  "generated_at": "2026-12-08T17:33:27Z",
   "metrics": {
     ".\\inventory_app/accounts.py": {
       "CONFIDENCE.HIGH": 0,
@@ -11,7 +11,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 437,
+      "loc": 464,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -37,7 +37,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 125,
+      "loc": 128,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -50,7 +50,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 3,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 1837,
+      "loc": 1867,
       "nosec": 0,
       "skipped_tests": 0
     }
